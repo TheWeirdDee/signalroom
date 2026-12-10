@@ -102,10 +102,20 @@ export function explainError(e: unknown): string {
 
 export type Writer = WalletClient<Transport, Chain, Account>;
 
-/** Sends a contract call with a 60% gas margin (FHE input checks cost more than eth_estimateGas reports). */
+/** Gas floors: about 1.4x the most gas each call has used on Sepolia. An FHE call that runs short of gas does not
+ *  always fail as "out of gas": inside the input verifier it can surface as a bogus InvalidSigner error. Estimates
+ *  from a load-balanced RPC were seen to come in at a third of the real cost, so never send less than this. */
+const GAS_FLOOR: Record<string, bigint> = {
+  createRoom: 700_000n, createGhostRoom: 3_100_000n, joinRoom: 1_900_000n, cancelRoom: 300_000n, expireRoom: 600_000n,
+  sendClue: 450_000n, settleGhostClue: 600_000n, lockChoice: 2_900_000n, settleAttempt: 1_400_000n, settleChallenge: 3_700_000n,
+};
+
+/** Sends a contract call with max(estimate x 1.6, floor) gas. */
 export async function send(w: Writer, functionName: string, args: unknown[], onHash?: (h: Hex) => void) {
-  const gas = await publicClient.estimateContractGas({ account: w.account, address: CONTRACT, abi, functionName, args });
-  const hash = await w.writeContract({ address: CONTRACT, abi, functionName, args, gas: (gas * 16n) / 10n, chain: sepolia, account: w.account });
+  const est = await publicClient.estimateContractGas({ account: w.account, address: CONTRACT, abi, functionName, args });
+  const margin = (est * 16n) / 10n, floor = GAS_FLOOR[functionName] ?? 0n;
+  const gas = margin > floor ? margin : floor;
+  const hash = await w.writeContract({ address: CONTRACT, abi, functionName, args, gas, chain: sepolia, account: w.account });
   onHash?.(hash);
   const rc = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 });
   if (rc.status !== "success") throw new Error(`The transaction was included but reverted. See ${hash}`);

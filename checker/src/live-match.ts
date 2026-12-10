@@ -8,6 +8,7 @@ import { makeSdk, publicClient } from "./sdk.js";
 const ADDR = process.argv[2] as Address;
 const MODE = (process.argv[3] ?? "pair") as "pair" | "ghost";
 const abi = JSON.parse(readFileSync(new URL("./SignalRoom.abi.json", import.meta.url), "utf8"));
+const FLOOR: Record<string, bigint> = { createGhostRoom: 3_100_000n, joinRoom: 1_900_000n, lockChoice: 2_900_000n, settleAttempt: 1_400_000n, settleChallenge: 3_700_000n };
 const rows: { step: string; ms: number; tx?: string; gas?: string; note?: string }[] = [];
 const rec = (step: string, ms: number, extra: Partial<(typeof rows)[0]> = {}) => {
   rows.push({ step, ms, ...extra });
@@ -22,7 +23,7 @@ async function tx(who: ReturnType<typeof makeSdk>, fn: string, args: unknown[], 
   const t0 = Date.now();
   // FHE input verification costs more gas on-chain than eth_estimateGas reports: add a 60% margin.
   const est = await publicClient.estimateContractGas({ account: who.account, address: ADDR, abi, functionName: fn, args });
-  const hash = await who.walletClient.writeContract({ address: ADDR, abi, functionName: fn, args, gas: (est * 16n) / 10n });
+  const hash = await who.walletClient.writeContract({ address: ADDR, abi, functionName: fn, args, gas: ((est * 16n) / 10n > (FLOOR[fn] ?? 0n) ? (est * 16n) / 10n : FLOOR[fn]) });
   const rc = await publicClient.waitForTransactionReceipt({ hash });
   if (rc.status !== "success") throw new Error(`${fn} reverted: ${hash}`);
   rec(label, Date.now() - t0, { tx: hash, gas: rc.gasUsed.toString() });

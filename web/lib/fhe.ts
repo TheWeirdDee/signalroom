@@ -39,20 +39,30 @@ export function sdkReadOnly(): Promise<Sdk> {
   return readOnly;
 }
 
+function withTimeout<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
+  return new Promise((res, rej) => {
+    const t = setTimeout(() => rej(new Error(`${what} timed out after ${Math.round(ms / 1000)} s. Check your connection and try again.`)), ms);
+    p.then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); });
+  });
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Signed user decryption of values this wallet is allowed to read. */
 export async function readPrivate(wallet: Wallet, handles: Hex[]): Promise<Record<string, number>> {
-  const sdk = await sdkFor(wallet);
   let lastErr: unknown;
   // A freshly granted permission can take a few seconds to reach the decryption network.
   for (let i = 0; i < 5; i++) {
     try {
-      const v = await sdk.decryption.decryptValues(handles.map((h) => ({ encryptedValue: h, contractAddress: CONTRACT })));
+      const sdk = await sdkFor(wallet);
+      const v = await withTimeout(sdk.decryption.decryptValues(handles.map((h) => ({ encryptedValue: h, contractAddress: CONTRACT }))), 60_000, "Private read");
       return Object.fromEntries(handles.map((h) => [h, Number(v[h as keyof typeof v])]));
     } catch (e) {
       lastErr = e;
-      if (!/not entitled|propagat|timeout|network|fetch/i.test(String((e as any)?.message) + String((e as any)?.cause?.message))) throw e;
+      const m = String((e as any)?.message) + String((e as any)?.cause?.message);
+      if (!/not entitled|propagat|timed? ?out|network|fetch/i.test(m)) throw e;
+      // a network failure may have left the SDK holding a failed download: start fresh next time
+      if (/timed? ?out|network|fetch/i.test(m)) sdks.delete(wallet.address.toLowerCase());
       await sleep(2500);
     }
   }
@@ -70,11 +80,23 @@ export async function attemptRead(wallet: Wallet, handle: Hex): Promise<{ ok: tr
   }
 }
 
-/** Encrypts a frequency (0..7) on this device for this wallet and the game contract. */
+/** Encrypts a frequency (0..7) on this device for this wallet and the game contract.
+ *  If the key download or proof request fails or hangs (a dropped connection can leave the SDK waiting forever),
+ *  the SDK for this wallet is thrown away and the work is retried once on a fresh one. */
 export async function encryptChoice(wallet: Wallet, freq: number): Promise<{ handle: Hex; proof: Hex }> {
-  const sdk = await sdkFor(wallet);
-  const r = await sdk.encrypt({ values: [{ value: BigInt(freq), type: "euint8" }], contractAddress: CONTRACT, userAddress: wallet.address });
-  return { handle: r.encryptedValues[0] as Hex, proof: r.inputProof as Hex };
+  const k = wallet.address.toLowerCase();
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const sdk = await sdkFor(wallet);
+      const r = await withTimeout(sdk.encrypt({ values: [{ value: BigInt(freq), type: "euint8" }], contractAddress: CONTRACT, userAddress: wallet.address }), 120_000, "Encryption");
+      return { handle: r.encryptedValues[0] as Hex, proof: r.inputProof as Hex };
+    } catch (e) {
+      lastErr = e;
+      sdks.delete(k);
+    }
+  }
+  throw lastErr;
 }
 
 /** Public decryption with the KMS proof, in the exact order given. Anyone can do this once values are public. */

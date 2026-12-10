@@ -11,3 +11,6 @@ coverage/
 .next/
 .vercel/
 checker/live-*.json
+web/.next/
+web/next-env.d.ts
+screenshots/

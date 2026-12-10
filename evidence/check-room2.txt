@@ -1,0 +1,41 @@
+Signal Room checker · contract 0x927639f34D95505678c3426E5D6c2dAfBEe156B3 · Sepolia 11155111 · room 2
+players A 0xbC603F950eE72CF6C507b80f5083255eab388497 B 0xfbF7e42520C706B632d435e5Def4019e19Abc681 · phase 6 · stored rating 5/6
+
+Challenge 1
+  drawn in 0x32f4fe910ce9d2fe30682b8b409189e94d524a3f9503edb1aec6002148d2c9cd · opened in 0xeac6bc0132c261eda11f461ef44029fec05ec0cfa31e8c06586321086bc3f55d · settled in 0x5a6bac3f8364b0057b0aa5ffc8e974704ccd11d30887efa8a8f6131edb9cb337
+  ✓ opened 4 handles match the stored handles in the fixed order
+  ✓ the masks opened are the ones emitted at the draw (no replacement)
+  ✓ public decryption [2, 9, 4, 4] equals stored [2, 9, 4, 4]
+  ✓ attempt 1 result equals its public decryption
+  ✓ signals A=0010 B=1001 share exactly one frequency
+  ✓ attempt results recomputed: connected
+  ✓ no second attempt after a connection
+  ✓ points recomputed 2 = stored 2
+
+Challenge 2
+  drawn in 0x5a6bac3f8364b0057b0aa5ffc8e974704ccd11d30887efa8a8f6131edb9cb337 · opened in 0xcf9c2cf674e928a9b75fec91db01f721b1e73ae75fc44c3bba2b86fe03b71fd2 · settled in 0x7e33a4585069f22a45bc712e33d1e1d90e702c0979333c180aa23c880b7a3d67
+  ✓ opened 7 handles match the stored handles in the fixed order
+  ✓ the masks opened are the ones emitted at the draw (no replacement)
+  ✓ public decryption [13, 0, 1, 0, 2, 2, 1] equals stored [13, 0, 1, 0, 2, 2, 1]
+  ✓ attempt 1 result equals its public decryption
+  ✓ signals A=1101 B=0000 share exactly one frequency
+  ✓ attempt results recomputed: missed, connected
+  ✓ no second attempt after a connection
+  ✓ points recomputed 1 = stored 1
+
+Challenge 3
+  drawn in 0x7e33a4585069f22a45bc712e33d1e1d90e702c0979333c180aa23c880b7a3d67 · opened in 0x640127f5b67ec0f6c4abe865889f5aa36b2e1b7e39835389e063078ec0e090a4 · settled in 0xd4685b88fb9edbe29f34d8bd02fdeae23eeab6018fbab29289949bbf0d03b318
+  ✓ opened 4 handles match the stored handles in the fixed order
+  ✓ the masks opened are the ones emitted at the draw (no replacement)
+  ✓ public decryption [15, 4, 5, 5] equals stored [15, 4, 5, 5]
+  ✓ attempt 1 result equals its public decryption
+  ✓ signals A=1111 B=0100 share exactly one frequency
+  ✓ attempt results recomputed: connected
+  ✓ no second attempt after a connection
+  ✓ points recomputed 2 = stored 2
+
+Rating recomputed 5/6, stored 5/6
+  ✓ match rating matches
+
+ALL CHECKS PASSED
+Note: KMS signatures authenticate decryptions under Zama's trust model; they do not prove randomness quality or what players said aloud.

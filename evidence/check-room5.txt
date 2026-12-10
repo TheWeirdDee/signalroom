@@ -1,0 +1,47 @@
+Signal Room checker · contract 0x927639f34D95505678c3426E5D6c2dAfBEe156B3 · Sepolia 11155111 · room 5
+players A 0xbC603F950eE72CF6C507b80f5083255eab388497 B Ghost (onchain bot) · phase 6 · stored rating 3/6
+
+Challenge 1
+  drawn in 0x76eb46cf574b2edad6705a86017e199050649146df10a65d55ab864b61920e30 · opened in 0xbb52465b277e58e6bd139b2b4970202b8638ccd5fa9d530de3a3baf2e5652433 · settled in 0x844743595cb429977e1150b72c3b323d76e092f78f725bfe9b84ae7ae13c12f1
+  ✓ opened 6 handles match the stored handles in the fixed order
+  ✓ the masks opened are the ones emitted at the draw (no replacement)
+  ✓ public decryption [4, 9, 0, 2, 1, 2] equals stored [4, 9, 0, 2, 1, 2]
+  ✓ attempt 1 result equals its public decryption
+  ✓ signals A=0100 B=1001 share exactly one frequency
+  ✓ attempt results recomputed: missed, connected
+  ✓ no second attempt after a connection
+  ✓ points recomputed 1 = stored 1
+  ✓ Ghost chose the lowest shared frequency (its public rule)
+  ✓ Ghost's clue named the true half
+
+Challenge 2
+  drawn in 0x844743595cb429977e1150b72c3b323d76e092f78f725bfe9b84ae7ae13c12f1 · opened in 0x229e6dfb90aea372499449a13dbb4e57f6ca414e7530e20e8b3c653cde5ab5cb · settled in 0x831e1b76b06288de32cb3093624aa739c71dfdaecc0d3e2cff5779552aa91421
+  ✓ opened 6 handles match the stored handles in the fixed order
+  ✓ the masks opened are the ones emitted at the draw (no replacement)
+  ✓ public decryption [2, 15, 0, 3, 1, 3] equals stored [2, 15, 0, 3, 1, 3]
+  ✓ attempt 1 result equals its public decryption
+  ✓ signals A=0010 B=1111 share exactly one frequency
+  ✓ attempt results recomputed: missed, connected
+  ✓ no second attempt after a connection
+  ✓ points recomputed 1 = stored 1
+  ✓ Ghost chose the lowest shared frequency (its public rule)
+  ✓ Ghost's clue named the true half
+
+Challenge 3
+  drawn in 0x831e1b76b06288de32cb3093624aa739c71dfdaecc0d3e2cff5779552aa91421 · opened in 0x401767ce48380aa6acc23feccfddc0953a7acdfa55b6117e3bbb1cec0ea593c1 · settled in 0x11a56a8161ef4bfcfa76af0993cef3b604acc5682946240622ef006c0e588d65
+  ✓ opened 6 handles match the stored handles in the fixed order
+  ✓ the masks opened are the ones emitted at the draw (no replacement)
+  ✓ public decryption [11, 6, 1, 3, 1, 3] equals stored [11, 6, 1, 3, 1, 3]
+  ✓ attempt 1 result equals its public decryption
+  ✓ signals A=1011 B=0110 share exactly one frequency
+  ✓ attempt results recomputed: missed, connected
+  ✓ no second attempt after a connection
+  ✓ points recomputed 1 = stored 1
+  ✓ Ghost chose the lowest shared frequency (its public rule)
+  ✓ Ghost's clue named the true half
+
+Rating recomputed 3/6, stored 3/6
+  ✓ match rating matches
+
+ALL CHECKS PASSED
+Note: KMS signatures authenticate decryptions under Zama's trust model; they do not prove randomness quality or what players said aloud.

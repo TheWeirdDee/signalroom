@@ -1,0 +1,231 @@
+{
+  "contract": "0x927639f34D95505678c3426E5D6c2dAfBEe156B3",
+  "room": "2",
+  "rating": 5,
+  "playerB": "0xfbF7e42520C706B632d435e5Def4019e19Abc681",
+  "rows": [
+    {
+      "step": "fund operator B (drip)",
+      "ms": 9087,
+      "tx": "0x85617a6ef986375a86fbf2c25c1d6ce6f1f66b43d110daf7230f52986eae5b33"
+    },
+    {
+      "step": "createRoom",
+      "ms": 12907,
+      "tx": "0xb98bb38c1438b3d412556ebe34fcd06db349f6113cbb01325072c9eb8f9c8fe1",
+      "gas": "361207"
+    },
+    {
+      "step": "joinRoom + draw",
+      "ms": 12968,
+      "tx": "0x32f4fe910ce9d2fe30682b8b409189e94d524a3f9503edb1aec6002148d2c9cd",
+      "gas": "1314917"
+    },
+    {
+      "step": "A private read (user decrypt)",
+      "ms": 3421
+    },
+    {
+      "step": "A clue",
+      "ms": 4217,
+      "tx": "0x763d09d230ebcbc501442e8464194e09fa03592cd691265da1f5d974e3fa6122",
+      "gas": "145637"
+    },
+    {
+      "step": "B private read (user decrypt)",
+      "ms": 3038
+    },
+    {
+      "step": "B clue",
+      "ms": 13016,
+      "tx": "0x35f573b86987677a65d9a8711331003860e425c41b78630f7b1ea1d2f103876e",
+      "gas": "60100"
+    },
+    {
+      "step": "A: encrypt on device",
+      "ms": 8121
+    },
+    {
+      "step": "A: lockChoice tx",
+      "ms": 12981,
+      "tx": "0xbfb84e996e0114d757a9eb116bdeaf8555362a9ccdcc4ceee65e5328dff79d23",
+      "gas": "849614"
+    },
+    {
+      "step": "B: encrypt on device",
+      "ms": 5621
+    },
+    {
+      "step": "B: lockChoice tx",
+      "ms": 4648,
+      "tx": "0x81f666d770abf7ebaaeaddc5a4fa9dcdd97d94847232c675e07635a28eae725a",
+      "gas": "1413916"
+    },
+    {
+      "step": "public decrypt: attempt result",
+      "ms": 5064,
+      "note": "1 handle(s)"
+    },
+    {
+      "step": "settleAttempt tx",
+      "ms": 9178,
+      "tx": "0xeac6bc0132c261eda11f461ef44029fec05ec0cfa31e8c06586321086bc3f55d",
+      "gas": "987221"
+    },
+    {
+      "step": "public decrypt: transcript",
+      "ms": 3013,
+      "note": "4 handle(s)"
+    },
+    {
+      "step": "settleChallenge + next draw",
+      "ms": 8861,
+      "tx": "0x5a6bac3f8364b0057b0aa5ffc8e974704ccd11d30887efa8a8f6131edb9cb337",
+      "gas": "1901671"
+    },
+    {
+      "step": "A private read (user decrypt)",
+      "ms": 3031
+    },
+    {
+      "step": "A clue",
+      "ms": 8688,
+      "tx": "0x7a4eecbadbcdab6e05f9e3ad4401cc0a441ceae568758f6d64a5a563006c845e",
+      "gas": "145637"
+    },
+    {
+      "step": "B private read (user decrypt)",
+      "ms": 2587
+    },
+    {
+      "step": "B clue",
+      "ms": 8682,
+      "tx": "0x4b276e538ed43fe45f9f9f9a7c276314989c3d6b506dc0df2e7ac6e3c6f31db9",
+      "gas": "60074"
+    },
+    {
+      "step": "A: encrypt on device",
+      "ms": 5337
+    },
+    {
+      "step": "A: lockChoice tx",
+      "ms": 9627,
+      "tx": "0x4db6a418efc155135a772664a2dc3577b02bfa4826390cc8b083404ba1ec09b3",
+      "gas": "849610"
+    },
+    {
+      "step": "B: encrypt on device",
+      "ms": 5654
+    },
+    {
+      "step": "B: lockChoice tx",
+      "ms": 4652,
+      "tx": "0xf494b69fe38bc22412126064cd6acfaa91a58e546d293d3853fa030a9b6e0adc",
+      "gas": "1413916"
+    },
+    {
+      "step": "public decrypt: attempt result",
+      "ms": 2886,
+      "note": "1 handle(s)"
+    },
+    {
+      "step": "settleAttempt tx",
+      "ms": 8707,
+      "tx": "0xe0a9b39ff7d937fb311e3a1499dc4f1e20a84498bee9f167f6cf49bbee10c824",
+      "gas": "509969"
+    },
+    {
+      "step": "A (2nd): encrypt on device",
+      "ms": 5287
+    },
+    {
+      "step": "A (2nd): lockChoice tx",
+      "ms": 30363,
+      "tx": "0x7657ce1f88918492cb4feac0aa4a00d4896e382c52f06a4f1f738a2b011a645e",
+      "gas": "751702"
+    },
+    {
+      "step": "B (2nd): encrypt on device",
+      "ms": 5355
+    },
+    {
+      "step": "B (2nd): lockChoice tx",
+      "ms": 9099,
+      "tx": "0xcf9c2cf674e928a9b75fec91db01f721b1e73ae75fc44c3bba2b86fe03b71fd2",
+      "gas": "2028160"
+    },
+    {
+      "step": "public decrypt: transcript",
+      "ms": 3025,
+      "note": "7 handle(s)"
+    },
+    {
+      "step": "settleChallenge + next draw",
+      "ms": 8662,
+      "tx": "0x7e33a4585069f22a45bc712e33d1e1d90e702c0979333c180aa23c880b7a3d67",
+      "gas": "1926762"
+    },
+    {
+      "step": "A private read (user decrypt)",
+      "ms": 2727
+    },
+    {
+      "step": "A clue",
+      "ms": 8718,
+      "tx": "0xe5ef4489ff9e84b2eb51cb3728a07d66f2502627d6e3097bc7dfef56ad874474",
+      "gas": "145611"
+    },
+    {
+      "step": "B private read (user decrypt)",
+      "ms": 2758
+    },
+    {
+      "step": "B clue",
+      "ms": 8682,
+      "tx": "0x9764e9566006db3bfe88d8850c7512a4739c5e0716383e7d0841b3b4bc1cd99f",
+      "gas": "60100"
+    },
+    {
+      "step": "A: encrypt on device",
+      "ms": 5496
+    },
+    {
+      "step": "A: lockChoice tx",
+      "ms": 4623,
+      "tx": "0xd9129ed86c4e210b3c53e442dc7db6cfd279b1b3311935bf13571007468002f0",
+      "gas": "849622"
+    },
+    {
+      "step": "B: encrypt on device",
+      "ms": 5316
+    },
+    {
+      "step": "B: lockChoice tx",
+      "ms": 9106,
+      "tx": "0x707951b25d4705176b81e08cb809524957ff35cf535436bdfa2b94e926b761d0",
+      "gas": "1413904"
+    },
+    {
+      "step": "public decrypt: attempt result",
+      "ms": 2847,
+      "note": "1 handle(s)"
+    },
+    {
+      "step": "settleAttempt tx",
+      "ms": 8614,
+      "tx": "0x640127f5b67ec0f6c4abe865889f5aa36b2e1b7e39835389e063078ec0e090a4",
+      "gas": "987245"
+    },
+    {
+      "step": "public decrypt: transcript",
+      "ms": 2947,
+      "note": "4 handle(s)"
+    },
+    {
+      "step": "settleChallenge (final)",
+      "ms": 8731,
+      "tx": "0xd4685b88fb9edbe29f34d8bd02fdeae23eeab6018fbab29289949bbf0d03b318",
+      "gas": "848950"
+    }
+  ]
+}

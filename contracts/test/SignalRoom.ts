@@ -109,7 +109,7 @@ describe("SignalRoom", function () {
   }
 
   // draw ---------------------------------------------------------------------------------
-  it("every drawn challenge shares at least one frequency (40 live draws)", async function () {
+  it("every drawn challenge shares exactly one frequency (40 draws, uniform column)", async function () {
     const counts = [0, 0, 0, 0, 0];
     for (let i = 0; i < 40; i++) {
       await (await game.connect(A).createGhostRoom()).wait();
@@ -117,10 +117,10 @@ describe("SignalRoom", function () {
       expect(a).to.be.lessThan(16);
       expect(b).to.be.lessThan(16);
       const n = shared(a, b).length;
-      expect(n).to.be.greaterThanOrEqual(1);
-      counts[n]++;
+      expect(n).to.eq(1);
+      counts[shared(a, b)[0] + 1]++;
     }
-    console.log("      shared-count histogram over 40 draws [0..4]:", counts.join(" "));
+    console.log("      shared column histogram over 40 draws [-,1,2,3,4]:", counts.join(" "));
   });
 
   it("each operator can read only their own mask", async function () {

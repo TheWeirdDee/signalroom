@@ -1,0 +1,66 @@
+[
+  {
+    "step": "draw",
+    "tx": "0x5669ba672883efbc2800788bd490bd4a5c528e9f39608c1db01ee4035d38f232",
+    "ms": 13458,
+    "id": "0",
+    "handle": "0x4bf2ac935832fcbf4dc625cc3af840a698a88a3f4eff0000000000aa36a70200",
+    "gas": "650788"
+  },
+  {
+    "step": "userDecrypt(owner)",
+    "ms": 3456,
+    "value": "6",
+    "inRange": true
+  },
+  {
+    "step": "userDecrypt(other wallet) denied",
+    "ms": 98,
+    "wallet": "0x62b40F2883B93a5c08ecd350049Cb7728939ba73",
+    "error": "NotEntitledError: Account 0x62b40F2883B93a5c08ecd350049Cb7728939ba73 is not entitled to decrypt encrypted value 0x4bf2ac935832fcbf4dc625cc3af840a698a88a3f4eff0000000000aa36a70200 on contract 0x96845EE00E3Cb2b10221aa3B7Dd5ADCcB500F0c5. This is not a transient failure — the account needs an on-chain ACL grant before it"
+  },
+  {
+    "step": "makePubliclyDecryptable",
+    "tx": "0x3f758f387d0d3c18c48882eb3a5e284a4975058ca6705dfd6f63e7b756ff128d",
+    "ms": 8605
+  },
+  {
+    "step": "publicDecrypt",
+    "ms": 2996,
+    "clear": "6",
+    "proofBytes": 489
+  },
+  {
+    "step": "checkSignatures on-chain",
+    "tx": "0xc5cd4cea22b0632f17ce5a78456f04ed719312f88882084de84e65e86c5dcbe2",
+    "ms": 8697,
+    "verified": true,
+    "storedClear": 6,
+    "matchesUserDecrypt": true
+  },
+  {
+    "step": "invalid proof rejected",
+    "error": "The contract function \"verify\" reverted with the following reason:\nverified"
+  },
+  {
+    "step": "drawPair",
+    "tx": "0x62aff59ba3fc8da7669d9e3226e682c558f2c6ffba3cb0b3edb6871a9058481e",
+    "gas": "1050661",
+    "shared": 3,
+    "crossReadsDenied": "2/2"
+  },
+  {
+    "step": "drawPair",
+    "tx": "0x5a1809c7a6066a776ae50784d75ac267422b4b89ca58d921143aff04f3e28e7d",
+    "gas": "1050661",
+    "shared": 3,
+    "crossReadsDenied": "2/2"
+  },
+  {
+    "step": "drawPair",
+    "tx": "0x8c5826e20e589904d4fce9915c24094c53ac542c3bdfab8584a9cbc7c32d810d",
+    "gas": "1050657",
+    "shared": 2,
+    "crossReadsDenied": "2/2"
+  }
+]

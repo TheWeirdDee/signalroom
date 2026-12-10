@@ -6,7 +6,7 @@ import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 /// @title Signal Room
 /// @notice A cooperative two-player puzzle. The contract deals each operator a private set of four active
-///         frequencies (one per column, upper or lower) that always share at least one frequency. Each operator
+///         frequencies (one per column, upper or lower) that share exactly one frequency. Each operator
 ///         sends one restricted public clue, then both secretly lock a frequency. Only "connected / not connected"
 ///         is published during a challenge. When a challenge ends, the signals and choices are publicly decrypted
 ///         with a KMS proof so anyone can recompute the result.
@@ -456,22 +456,22 @@ contract SignalRoom is ZamaEthereumConfig {
         if (r.phase == Phase.None) revert NoSuchRoom();
     }
 
-    /// @dev Draws two masks that always share at least one column, without revealing which.
+    /// @dev Draws two masks that share exactly one column, without revealing which.
     function _startChallenge(uint256 roomId, Room storage r, uint8 idx) private {
         Challenge storage c = _challenges[roomId][idx];
         euint8 maskA = FHE.randEuint8(16);
-        euint8 maskB = FHE.randEuint8(16);
         euint8 forced = FHE.randEuint8(4);
 
-        // Column i keeps B's own bit, except the forced column which copies A's bit. Unrolled, plain constants.
+        // Exactly one shared frequency: B mirrors A's row in every column except the forced one, where it copies
+        // A. Neither player can tell which column that is from their own signals alone. Unrolled, plain constants.
         euint8 a0 = FHE.and(maskA, 1);
         euint8 a1 = FHE.and(maskA, 2);
         euint8 a2 = FHE.and(maskA, 4);
         euint8 a3 = FHE.and(maskA, 8);
-        euint8 b0 = FHE.select(FHE.eq(forced, 0), a0, FHE.and(maskB, 1));
-        euint8 b1 = FHE.select(FHE.eq(forced, 1), a1, FHE.and(maskB, 2));
-        euint8 b2 = FHE.select(FHE.eq(forced, 2), a2, FHE.and(maskB, 4));
-        euint8 b3 = FHE.select(FHE.eq(forced, 3), a3, FHE.and(maskB, 8));
+        euint8 b0 = FHE.select(FHE.eq(forced, 0), a0, FHE.xor(a0, 1));
+        euint8 b1 = FHE.select(FHE.eq(forced, 1), a1, FHE.xor(a1, 2));
+        euint8 b2 = FHE.select(FHE.eq(forced, 2), a2, FHE.xor(a2, 4));
+        euint8 b3 = FHE.select(FHE.eq(forced, 3), a3, FHE.xor(a3, 8));
         euint8 fixedB = FHE.or(FHE.or(b0, b1), FHE.or(b2, b3));
 
         FHE.allowThis(maskA);
@@ -482,7 +482,7 @@ contract SignalRoom is ZamaEthereumConfig {
         c.maskB = fixedB;
 
         if (r.ghost) {
-            // Ghost rule (public): the lowest-numbered frequency active for both. Evaluated from column 3 down
+            // Ghost rule (public): the lowest-numbered frequency active for both (with this draw, the only one). Evaluated from column 3 down
             // to column 0 so the lowest matching column wins. Frequency = 2 * column + row.
             euint8 g = FHE.asEuint8(0);
             g = FHE.select(FHE.eq(a3, b3), FHE.or(FHE.shr(a3, 3), 6), g);

@@ -10,3 +10,4 @@ fhevmTemp/
 coverage/
 .next/
 .vercel/
+checker/live-*.json

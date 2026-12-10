@@ -1,0 +1,16 @@
+{
+  "name": "signalroom-checker",
+  "private": true,
+  "type": "module",
+  "description": "Independent read-only checker and live Sepolia gate scripts for Signal Room",
+  "scripts": {
+    "check": "tsx src/check.ts"
+  },
+  "dependencies": {
+    "@zama-fhe/sdk": "3.9.2",
+    "dotenv": "18.0.10",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "viem": "2.58.10"
+  }
+}

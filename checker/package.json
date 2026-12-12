@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Independent read-only checker and live Sepolia gate scripts for Signal Room",
   "scripts": {
-    "check": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx src/check.ts"
+    "check": "tsx src/check.ts"
   },
   "dependencies": {
     "@zama-fhe/sdk": "3.9.2",

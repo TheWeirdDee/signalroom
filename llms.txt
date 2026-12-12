@@ -1,0 +1,24 @@
+# Signal Room
+
+> A cooperative two-player puzzle on Sepolia. Each operator sees four secret frequencies; exactly one is active for both. One restricted clue each, then both lock a frequency in secret. Three challenges, two attempts each, a synchronization rating out of 6. Built with Zama FHEVM and the Zama browser SDK.
+
+This project is not audited, endorsed or operated by Zama. Use at your own risk.
+
+## Links
+
+- Play: https://signalroom-game.vercel.app
+- How it works: https://signalroom-game.vercel.app/how
+- Sample completed round (5/6): https://signalroom-game.vercel.app/receipt?room=2
+- Ghost round (3/6): https://signalroom-game.vercel.app/receipt?room=5
+- Repository: https://github.com/TheWeirdDee/signalroom
+- Contract: https://sepolia.etherscan.io/address/0x927639f34D95505678c3426E5D6c2dAfBEe156B3
+- Chain: Sepolia, 11155111
+
+## Facts
+
+- No token, stake, fee, prize or point of value. Sepolia test ETH pays gas only.
+- Signals and choices are encrypted with Zama FHEVM. Each wallet can decrypt only its own signals. Only connected/not connected is public during a challenge. When a challenge ends, its transcript is publicly decrypted with a KMS proof.
+- Ghost is an onchain bot for solo play, labelled as a bot. Its rule is public: lowest shared frequency, truthful half.
+- Pass and play uses two demo wallets in one browser tab. The curtain protects against glances only.
+- The independent checker recomputes a round from Sepolia: `cd checker && npx tsx src/check.ts 2`.
+- Known limitation at the time of writing: the demo-wallet drip wallet is unfunded, so demo wallets cannot get gas yet. Two-player games with the players' own funded Sepolia wallets work.

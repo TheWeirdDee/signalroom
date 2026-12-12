@@ -1,0 +1,42 @@
+◇ injected env (2) from ..\.env
+Signal Room checker · contract 0x927639f34D95505678c3426E5D6c2dAfBEe156B3 · Sepolia 11155111 · room 14
+players A 0xFa4fDbbc22e65019aaab2Dc43006b07c2dd7F5aE B 0xe6a90A298473343c518E9b97c2fF48c3396a8df1 · phase 6 · stored rating 0/6
+
+Challenge 1
+  drawn in 0xd02f7f11cf87adb64faa35cd2945b066079cfc322dd34f7cfe1a0325efea1803 · opened in 0xe26c26d13be9b41eed0b2f9f4da02ee1a4037ce66cfa2f216ee64ef73d29153d · settled in 0x18932ca85c73cec8aee3cff9660fc7f24ca2b4fbbb44046f95a71471f992f830
+  ✓ opened 7 handles match the stored handles in the fixed order
+  ✓ the masks opened are the ones emitted at the draw (no replacement)
+  ✓ public decryption [7, 10, 1, 0, 5, 7, 0] equals stored [7, 10, 1, 0, 5, 7, 0]
+  ✓ attempt 1 result equals its public decryption
+  ✓ signals A=0111 B=1010 share exactly one frequency
+  ✓ attempt results recomputed: missed, missed
+  ✓ no second attempt after a connection
+  ✓ points recomputed 0 = stored 0
+
+Challenge 2
+  drawn in 0x18932ca85c73cec8aee3cff9660fc7f24ca2b4fbbb44046f95a71471f992f830 · opened in 0x5a748de93b8834a2d34abf82c4015fbf18c56e5096785f10fb1621501adb696b · settled in 0x02619aff4f0277f716606a78fbfc721dff416facc34de199c9c305d05e2846b2
+  ✓ opened 7 handles match the stored handles in the fixed order
+  ✓ the masks opened are the ones emitted at the draw (no replacement)
+  ✓ public decryption [5, 14, 1, 0, 6, 3, 0] equals stored [5, 14, 1, 0, 6, 3, 0]
+  ✓ attempt 1 result equals its public decryption
+  ✓ signals A=0101 B=1110 share exactly one frequency
+  ✓ attempt results recomputed: missed, missed
+  ✓ no second attempt after a connection
+  ✓ points recomputed 0 = stored 0
+
+Challenge 3
+  drawn in 0x02619aff4f0277f716606a78fbfc721dff416facc34de199c9c305d05e2846b2 · opened in 0x47436b2a4dd86d14dd6d42d3d919df640f05bd7d1f27d53edeec016c6b689cb6 · settled in 0xf4db751eb827fa26b9e4f8423ee14929b7b9bc792ffaf82f367d03493adf6cd0
+  ✓ opened 7 handles match the stored handles in the fixed order
+  ✓ the masks opened are the ones emitted at the draw (no replacement)
+  ✓ public decryption [1, 12, 1, 2, 6, 5, 0] equals stored [1, 12, 1, 2, 6, 5, 0]
+  ✓ attempt 1 result equals its public decryption
+  ✓ signals A=0001 B=1100 share exactly one frequency
+  ✓ attempt results recomputed: missed, missed
+  ✓ no second attempt after a connection
+  ✓ points recomputed 0 = stored 0
+
+Rating recomputed 0/6, stored 0/6
+  ✓ match rating matches
+
+ALL CHECKS PASSED
+Note: KMS signatures authenticate decryptions under Zama's trust model; they do not prove randomness quality or what players said aloud.

@@ -1,11 +1,14 @@
-import { createPublicClient, http, decodeErrorResult, BaseError, ContractFunctionRevertedError, type Hex, type WalletClient, type Account, type Chain, type Transport } from "viem";
+import { createPublicClient, http, fallback, decodeErrorResult, BaseError, ContractFunctionRevertedError, type Hex, type WalletClient, type Account, type Chain, type Transport } from "viem";
 import { sepolia } from "viem/chains";
 import abiJson from "./abi.json";
-import { CONTRACT, DEPLOY_BLOCK, RPC_URL } from "./config";
+import { CONTRACT, DEPLOY_BLOCK, RPC_URL, RPC_LOGS } from "./config";
 import { Phase } from "./rules";
 
 export const abi = abiJson as readonly unknown[];
 export const publicClient = createPublicClient({ chain: sepolia, transport: http(RPC_URL, { batch: true }) });
+
+// Old logs only: publicnode has pruned them, and the gateway is rate limited for everything else.
+const logClient = createPublicClient({ chain: sepolia, transport: fallback([http(RPC_LOGS, { batch: true }), http(RPC_URL, { batch: true })]) });
 
 export type Room = {
   id: bigint; playerA: Hex; playerB: Hex; invited: Hex; ghost: boolean; phase: Phase; challengeIndex: number;
@@ -51,12 +54,12 @@ export type RoomLog = { event: string; args: Record<string, unknown>; tx: Hex; b
 
 /** Every event of a room, oldest first. Reads in chunks from the deployment block. */
 export async function readRoomLogs(id: bigint): Promise<RoomLog[]> {
-  const latest = await publicClient.getBlockNumber();
+  const latest = await logClient.getBlockNumber();
   const out: RoomLog[] = [];
-  const step = 45_000n;
+  const step = 25_000n;
   for (let from = DEPLOY_BLOCK; from <= latest; from += step) {
     const to = from + step - 1n > latest ? latest : from + step - 1n;
-    const logs = await publicClient.getContractEvents({ address: CONTRACT, abi, args: { roomId: id }, fromBlock: from, toBlock: to } as any);
+    const logs = await logClient.getContractEvents({ address: CONTRACT, abi, args: { roomId: id }, fromBlock: from, toBlock: to } as any);
     for (const l of logs as any[]) {
       if (l.args?.roomId !== id) continue;
       out.push({ event: l.eventName, args: l.args, tx: l.transactionHash, block: l.blockNumber });

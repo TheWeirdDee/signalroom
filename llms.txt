@@ -21,4 +21,5 @@ This project is not audited, endorsed or operated by Zama. Use at your own risk.
 - Ghost is an onchain bot for solo play, labelled as a bot. Its rule is public: lowest shared frequency, truthful half.
 - Pass and play uses two demo wallets in one browser tab. The curtain protects against glances only.
 - The independent checker recomputes a round from Sepolia: `cd checker && npx tsx src/check.ts 2`.
-- Known limitation at the time of writing: the demo-wallet drip wallet is unfunded, so demo wallets cannot get gas yet. Two-player games with the players' own funded Sepolia wallets work.
+- The demo-wallet drip is funded and working (about 0.01 Sepolia ETH per new wallet). It only tops up brand-new demo wallets.
+- Event reads use the Tenderly Sepolia gateway because publicnode now refuses old logs ("pruned history unavailable"); game traffic uses publicnode.

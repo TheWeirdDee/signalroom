@@ -3,7 +3,7 @@
 // score from the rules. Usage: npm run check -- <roomId> [contractAddress]
 import { readFileSync } from "node:fs";
 import { type Address, type Hex } from "viem";
-import { makeSdk, publicClient } from "./sdk.js";
+import { makeSdk, publicClient, logsClient } from "./sdk.js";
 
 const roomId = BigInt(process.argv[2] ?? "2");
 const ADDR = (process.argv[3] ?? "0x927639f34D95505678c3426E5D6c2dAfBEe156B3") as Address;
@@ -26,11 +26,11 @@ console.log(`players A ${playerA} B ${ghost ? "Ghost (onchain bot)" : playerB} Â
 if (Number(phase) === 0) { console.log("room does not exist"); process.exit(2); }
 
 // events: which handles were opened, in which order, by which transactions
-const latest = await publicClient.getBlockNumber();
+const latest = await logsClient.getBlockNumber();
 const logs: any[] = [];
-for (let from = DEPLOY_BLOCK; from <= latest; from += 45_000n) {
-  const to = from + 44_999n > latest ? latest : from + 44_999n;
-  logs.push(...(await publicClient.getContractEvents({ address: ADDR, abi, args: { roomId }, fromBlock: from, toBlock: to } as any)));
+for (let from = DEPLOY_BLOCK; from <= latest; from += 25_000n) {
+  const to = from + 24_999n > latest ? latest : from + 24_999n;
+  logs.push(...(await logsClient.getContractEvents({ address: ADDR, abi, args: { roomId }, fromBlock: from, toBlock: to } as any)));
 }
 const { sdk } = makeSdk();
 let total = 0;

@@ -24,13 +24,17 @@ No token, stake, fee, prize or point of value. Players need Sepolia test ETH for
 | Completed Ghost round on Sepolia | Done (room 5, 3/6) |
 | Independent checker on rooms 2 and 5 | Pass |
 | Website deployed | Done |
-| Demo-wallet drip | Key is set; the drip wallet is **unfunded**, so `/api/drip` returns 503 until it gets Sepolia ETH |
+| Demo-wallet drip | Funded and working: about 0.01 Sepolia ETH per new demo wallet |
+| Live rounds from the website | Done (room 13: invite link, two players; room 14: pass-and-play on a phone) |
+| Independent checker on the live round | Pass (room 14, `evidence/check-room14.txt`) |
 | Every screen on phone and desktop | Screenshots in `screenshots/` |
 | Five first-time pairs timed | Not done |
 | 3-minute video | **Not recorded** |
 | X thread | Drafted below, not posted |
 
-The demo-wallet path (and therefore pass-and-play, which funds two demo wallets) cannot run until the drip wallet holds Sepolia ETH. Two-wallet play with the player's own funded Sepolia wallets does not use the drip. Drip wallet: `0xd5946Da1ba90593E46ca28d76D3c689A85e5Db6a`.
+The drip wallet holds Sepolia ETH, so pass-and-play and the invite-link demo path work. Two sends from the same key used to race for a nonce when both players asked at once; the route now queues them and waits until the node counts a send before the next one. Drip wallet: `0xd5946Da1ba90593E46ca28d76D3c689A85e5Db6a`.
+
+Game traffic uses the publicnode Sepolia RPC. Event reads (the receipt page and the checker) go to the Tenderly gateway, because publicnode now answers `eth_getLogs` for the deployment block with "pruned history unavailable". If you fork this, do not use a pruning node to read the room's events.
 
 ## Two-wallet steps
 
@@ -131,19 +135,28 @@ Settlement of a challenge costs about 0.85-2.0M gas; a draw plus join costs abou
 `checker/src/check.ts` reads Sepolia directly, asks the Zama network to re-decrypt every handle the contract opened, compares the values with what the contract stored, and recomputes shared frequencies, attempts, points and the rating from the rules. It also checks that the opened handles are the ones emitted at the draw, in the contract's fixed order.
 
 ```
-cd checker && npx tsx src/check.ts 2   # ALL CHECKS PASSED
-cd checker && npx tsx src/check.ts 5   # ALL CHECKS PASSED (Ghost)
+cd checker && npx tsx src/check.ts 2    # ALL CHECKS PASSED
+cd checker && npx tsx src/check.ts 5    # ALL CHECKS PASSED (Ghost)
+cd checker && npx tsx src/check.ts 14   # ALL CHECKS PASSED (live pass-and-play round)
 ```
+
+The checker reads events from the Tenderly gateway, because publicnode has pruned old logs.
+
+## Screenshots
+
+- `screenshots/phone/` and `screenshots/desktop/`: every read-only screen at iPhone and desktop size (landing, how, new friend, new Ghost, pass, finished room, both receipts, error).
+- `screenshots/live-phone/`: one full pass-and-play match on a phone, step by step (funding, handoff, curtain, terminal, clue, lock, result, receipt, re-check).
+- `screenshots/live-desktop/`: a full two-player round through an invite link on desktop (both terminals, denied read, failed private read and recovery, refresh mid-round, receipt).
 
 ## Section 12 access checks
 
 | Gate | Result |
 | --- | --- |
-| 1. Funded deployer and separate drip wallet | Deployer `0xbC603F950eE72CF6C507b80f5083255eab388497` holds ~0.0499 Sepolia ETH. The drip wallet `0xd5946Da1ba90593E46ca28d76D3c689A85e5Db6a` has no Sepolia ETH yet, so `/api/drip` answers "the demo drip has run dry". |
+| 1. Funded deployer and separate drip wallet | Deployer `0xbC603F950eE72CF6C507b80f5083255eab388497` holds ~0.0499 Sepolia ETH. The drip wallet `0xd5946Da1ba90593E46ca28d76D3c689A85e5Db6a` is funded and sent gas to both demo wallets of a live round. |
 | 2. `FHE.randEuint8(16)` + user decryption from a browser origin | Pass. Draw 13.5 s; read 3.4 s. |
 | 3. Public decryption + `checkSignatures` | Pass. Open tx 8.6 s, public decrypt 3.0 s, verify tx 8.7 s. Invalid proof rejected. |
 | 4. Denied read | Pass. Second wallet refused with `NotEntitledError`; transcript kept. |
-| 5. SDK, headers and wallet signing from deployed origin and phone | Site is deployed with COOP/COEP headers; phone and desktop layouts checked. A fresh private read from the new deployment could not be run because the drip is down. |
+| 5. SDK, headers and wallet signing from deployed origin and phone | Pass. COOP/COEP headers present; a private read, an encrypted lock, a public decryption and a settle all ran from the deployed origin. Phone layout checked. |
 | 6. Column-forcing draw | Pass. Three real draws, each operator read only its own mask, cross reads denied 2/2, always at least one shared column. |
 
 ## Names and conflicts (nothing bought or registered)
@@ -157,8 +170,7 @@ cd checker && npx tsx src/check.ts 5   # ALL CHECKS PASSED (Ghost)
 
 ## Known failures and not done
 
-- Demo wallets and pass-and-play fail until the drip wallet `0xd5946Da1ba90593E46ca28d76D3c689A85e5Db6a` is funded with Sepolia ETH. `/api/drip` returns 503 today. The old `signalroom` Vercel project has an empty `DRIP_PRIVATE_KEY` and an invalid Node.js setting (`26.x`); the live project is `signalroom-game`.
-- The 3-minute video is not recorded. It must be a real person on camera with their own voice. Tim said he presents; the spec default was Divine. No AI voice or avatar.
+- The 3-minute video is not recorded. It must be a real person on camera with their own voice. Divine presents. No AI voice or avatar.
 - Five first-time pairs have not been timed.
 - The X thread below is a draft, not posted.
 - The independent checker covers the rules and the transcript; it does not verify randomness quality or anything said aloud.

@@ -4,7 +4,8 @@
 const { chromium, devices } = require("playwright");
 const [base, out, mode = "pair", kind = "desktop"] = process.argv.slice(2);
 (async () => {
-  const browser = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypass: "localhost" } });
+  const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: "localhost,127.0.0.1" } : undefined;
+  const browser = await chromium.launch({ proxy });
   const mk = async () => browser.newContext(kind === "phone" ? { ...devices["Pixel 7"] } : { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
   const A = await (await mk()).newPage();
   let n = 0; const seen = new Set();

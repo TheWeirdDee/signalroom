@@ -14,6 +14,9 @@ import { fileURLToPath } from "node:url";
 loadEnv({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.env") });
 export const RPC = process.env.SEPOLIA_RPC_URL ?? "https://ethereum-sepolia-rpc.publicnode.com";
 export const publicClient = createPublicClient({ chain: sepoliaViem, transport: http(RPC) });
+// publicnode has pruned old logs, so event reads go to the Tenderly gateway.
+export const LOGS_RPC = process.env.SEPOLIA_LOGS_RPC_URL ?? "https://sepolia.gateway.tenderly.co";
+export const logsClient = createPublicClient({ chain: sepoliaViem, transport: http(LOGS_RPC) });
 
 export function makeSdk(privateKey?: Hex) {
   const account = privateKeyToAccount(privateKey ?? generatePrivateKey());

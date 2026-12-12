@@ -42,7 +42,10 @@ export async function fundDemoWallet(w: Wallet, onStatus?: (s: string) => void):
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body.error ?? `The drip refused (${res.status}).`);
   onStatus?.("Waiting for the gas money to arrive onchain");
-  await publicClient.waitForTransactionReceipt({ hash: body.tx as Hex, timeout: 180_000 });
+  if (body.tx) await publicClient.waitForTransactionReceipt({ hash: body.tx as Hex, timeout: 180_000 });
+  // belt and braces: the balance must be there before the first transaction is signed
+  for (let i = 0; i < 20 && (await balanceOf(w.address)) === 0n; i++) await new Promise((r) => setTimeout(r, 1500));
+  if ((await balanceOf(w.address)) === 0n) throw new Error("The gas money did not arrive. Try again in a minute.");
 }
 
 declare global {

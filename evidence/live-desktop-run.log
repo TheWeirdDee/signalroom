@@ -1,0 +1,53 @@
+shot landing 2026-12-12T06:55:10.895Z
+shot new 2026-12-12T06:55:12.016Z
+shot new-ready 2026-12-12T06:55:29.223Z
+room 13
+shot waiting-invite 2026-12-12T06:55:40.826Z
+shot invite-join 2026-12-12T06:55:43.918Z
+shot join-ready 2026-12-12T06:55:51.217Z
+shot progress-B-x 2026-12-12T06:56:21.612Z
+shot clue-A 2026-12-12T06:56:23.365Z
+shot progress-A-Sending-your-clue 2026-12-12T06:56:25.213Z
+shot clue-B 2026-12-12T06:56:38.130Z
+shot progress-B-Sending-your-clue 2026-12-12T06:56:39.964Z
+shot private-read-failed 2026-12-12T06:57:32.091Z
+shot terminal-open-A 2026-12-12T06:57:38.124Z
+DENIED READ: Denied ✓ NotEntitledError: Account 0xB4bfb37161449653F1dDb83383B0507Bad5C5813 is not entitled to decrypt encrypted value 0x94c6a4628d684543a4d9fd8c5230a5bff0b34925d6ff0000000000aa36a70200 on contract 0x927639f34D95505678
+shot denied-read-A 2026-12-12T06:57:39.426Z
+shot locking-A 2026-12-12T06:57:41.910Z
+shot after-refresh-A 2026-12-12T06:58:22.083Z
+RELOADED A mid-round and resumed
+shot terminal-covered-B 2026-12-12T06:58:22.321Z
+shot terminal-open-B 2026-12-12T06:58:31.066Z
+shot locking-B 2026-12-12T06:58:33.442Z
+shot waiting-partner-A 2026-12-12T06:58:35.188Z
+shot progress-B-Locking-your-transmission 2026-12-12T06:58:36.509Z
+shot waiting-partner-B 2026-12-12T06:58:36.741Z
+shot progress-A-Checking-the-connection 2026-12-12T06:59:15.207Z
+shot result-A-Challenge-1-of-3-56 2026-12-12T06:59:26.508Z
+shot terminal-covered-A 2026-12-12T06:59:28.376Z
+shot result-B-Challenge-1-of-3-57 2026-12-12T06:59:36.004Z
+shot progress-A-Locking-your-transmission 2026-12-12T06:59:37.998Z
+shot progress-A-Opening-this-challenge-for-everyone 2026-12-12T07:00:15.180Z
+shot result-A-Challenge-2-of-3-88 2026-12-12T07:00:29.742Z
+shot result-B-Challenge-2-of-3-88 2026-12-12T07:00:30.130Z
+shot result-A-Challenge-2-of-3-144 2026-12-12T07:02:13.583Z
+shot result-B-Challenge-2-of-3-144 2026-12-12T07:02:13.870Z
+shot result-A-Challenge-2-of-3-165 2026-12-12T07:02:52.437Z
+shot result-B-Challenge-2-of-3-165 2026-12-12T07:02:52.745Z
+shot result-A-Challenge-3-of-3-178 2026-12-12T07:03:13.463Z
+shot result-B-Challenge-3-of-3-180 2026-12-12T07:03:17.048Z
+shot result-A-Challenge-3-of-3-216 2026-12-12T07:04:26.928Z
+shot result-B-Challenge-3-of-3-216 2026-12-12T07:04:27.224Z
+shot result-A-Challenge-3-of-3-227 2026-12-12T07:04:49.953Z
+shot result-B-Challenge-3-of-3-228 2026-12-12T07:04:51.881Z
+shot finished-A 2026-12-12T07:05:15.546Z
+shot finished-B 2026-12-12T07:05:15.745Z
+FAILED locator.waitFor: Timeout 120000ms exceeded.
+Call log:
+[2m  - waiting for locator('.check') to be visible[22m
+
+    at C:\Users\DELL\Desktop\signalroom\e2e\remote-play.cjs:89:29 {
+  log: [ "  - waiting for locator('.check') to be visible" ],
+  name: 'TimeoutError'
+}

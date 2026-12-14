@@ -112,7 +112,11 @@ export function explainError(e: unknown): string {
     if (/insufficient funds/i.test(e.message)) return "This wallet does not have enough Sepolia test ETH to pay for gas.";
     return e.shortMessage || e.message;
   }
-  const m = String((e as any)?.message ?? e);
+  const err = e as any;
+  const m = String(err?.message ?? err?.reason ?? err?.shortMessage ?? (typeof err?.data?.message === "string" ? err.data.message : e));
+  if (!m || m === "[object Object]" || m === "undefined" || m === "null") {
+    return typeof err?.code === "number" ? `Your wallet returned an error (code ${err.code}). Please try again.` : "Something went wrong. Please try again.";
+  }
   if (/not allowed for public decryption/i.test(m)) return "The network has not caught up with the last transaction yet.";
   if (/not entitled|not authorized|NotEntitled/i.test(m)) return "Access denied: this wallet is not allowed to read that value.";
   return m.length > 240 ? m.slice(0, 240) + "…" : m;

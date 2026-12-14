@@ -13,7 +13,7 @@ A cooperative two-player puzzle on Sepolia. Each operator sees four secret frequ
 
 No token, stake, fee, prize or point of value. Players need Sepolia test ETH for gas only.
 
-## Status (11 December 2026)
+## Status (updated 14 December 2026)
 
 | Item | State |
 | --- | --- |
@@ -24,7 +24,7 @@ No token, stake, fee, prize or point of value. Players need Sepolia test ETH for
 | Completed Ghost round on Sepolia | Done (room 5, 3/6) |
 | Independent checker on rooms 2 and 5 | Pass |
 | Website deployed | Done |
-| Demo-wallet drip | Funded and working: about 0.01 Sepolia ETH per new demo wallet |
+| Demo-wallet drip | Availability is checked before wallet creation. Requires a funded server key and shared Redis storage; see setup below. |
 | Live rounds from the website | Done (room 13: invite link, two players; room 14: pass-and-play on a phone) |
 | Independent checker on the live round | Pass (room 14, `evidence/check-room14.txt`) |
 | Every screen on phone and desktop | Screenshots in `screenshots/` |
@@ -32,7 +32,7 @@ No token, stake, fee, prize or point of value. Players need Sepolia test ETH for
 | 3-minute video | **Not recorded** |
 | X thread | Drafted below, not posted |
 
-The drip wallet holds Sepolia ETH, so pass-and-play and the invite-link demo path work. Two sends from the same key used to race for a nonce when both players asked at once; the route now queues them and waits until the node counts a send before the next one. Drip wallet: `0xd5946Da1ba90593E46ca28d76D3c689A85e5Db6a`.
+Demo funding is server-side only. Durable Redis quotas, recipient reservations, a global sender lease, and a daily budget protect the funding pool across serverless instances. Funding is disabled if configuration or storage is unavailable. The status endpoint is `/api/drip` (GET); it exposes no key material. The funding wallet is `0xd5946Da1ba90593E46ca28d76D3c689A85e5Db6a`.
 
 Game traffic uses the publicnode Sepolia RPC. Event reads (the receipt page and the checker) go to the Tenderly gateway, because publicnode now answers `eth_getLogs` for the deployment block with "pruned history unavailable". If you fork this, do not use a pruning node to read the room's events.
 
@@ -52,7 +52,7 @@ Pass and play makes two labelled demo wallets in the browser. It needs the drip.
 | --- | --- | --- |
 | Operator A's four signals | Operator A's wallet only | When the challenge ends |
 | Operator B's four signals | Operator B's wallet only (nobody for Ghost) | When the challenge ends |
-| The shared column | Nobody (computed under encryption) | Implied by both sets when the challenge ends |
+| The shared column | Not directly disclosed; inference is possible | Implied by both sets when the challenge ends |
 | Each locked choice | The player who made it | When the challenge ends |
 | Connected or not | Everyone, with a KMS proof | Right after both lock |
 | Clues, wallets, timing, phase | Everyone | Immediately |
@@ -175,12 +175,71 @@ The checker reads events from the Tenderly gateway, because publicnode has prune
 - The X thread below is a draft, not posted.
 - The independent checker covers the rules and the transcript; it does not verify randomness quality or anything said aloud.
 
-## X thread (draft, measured numbers only)
+## X thread (ready to publish; not yet posted)
 
-1. "You see four signals. Your partner sees four different ones. Exactly one thing works for both. You get one clue each."
-2. "Neither screen can compute the answer. The contract dealt the signals on Sepolia and nobody, including us, could read them."
-3. "Here is what it allowed, and how to check the result yourself." Link the receipt and the source.
-4. "Play it with a friend." Link the game and the repository.
+1. Signal Room: you see four secret signals. Your partner sees four others. Exactly one frequency works for both. Exchange one clue each, lock your choices, and see if you connect. https://signalroom-game.vercel.app
+2. The dealer is an encrypted contract on Sepolia using Zama FHE. Hands are generated under encryption, and each wallet can privately read its own hand. Both picks are encrypted before submission.
+3. Why confidentiality matters: public hands would give the players the answer. During a challenge the contract opens the connection result; hands and choices become public only when the challenge ends. Ghost also reveals its half-clue.
+4. No stakes, token, prize, or claim against off-screen collusion. This is cooperative play. Ghost is a training bot; pass-and-play provides a screen curtain, while two devices separate the wallets.
+5. You can inspect a completed 5/6 match and recompute its score. Receipts authenticate decryption under Zama's KMS trust model; they do not independently prove the quality of randomness. https://signalroom-game.vercel.app/receipt?room=2
+6. Play with a friend, train against Ghost, or use the wallet-free worked example. Source, tests, and an independent Sepolia checker: https://github.com/TheWeirdDee/signalroom
+
+## Development and deployment
+
+Use Node 24 or newer. Install with `npm ci` inside `contracts`, `web`, `checker`, and `e2e`.
+
+- Copy `.env.example` to `.env` for contract/checker tooling. Put the frontend's server settings in `web/.env.local` using `web/.env.example`. Keep both secret files untracked.
+- Start the website: `cd web`, then `npm run dev`. Production: `npm run build`, then `npm start`.
+- Run frontend regressions: `cd web && npm test`; typecheck: `npm run typecheck`.
+- Run contract checks: `cd contracts && npm test && npm run lint`.
+- Browser smoke tests: start the website, then `cd e2e && npm test`. Override `BASE_URL` to test a preview. These tests do not spend gas.
+- On a new Vercel project, set the root directory to `web`. On this project the CLI is linked from `web` itself. Run `vercel --prod` from there after checks pass.
+- `/api/health` reports a content-derived build release, chain and contract. Compare it after deployment to detect stale source. It never returns credentials.
+
+### Demo funding
+
+Production needs `DRIP_PRIVATE_KEY`, `UPSTASH_REDIS_REST_URL`, and `UPSTASH_REDIS_REST_TOKEN`. A Vercel Upstash Redis integration can supply these storage settings; aliases `KV_REST_API_URL` and `KV_REST_API_TOKEN` are also supported. Use a free plan with automatic upgrades and eviction disabled. Keep the drip key separate from the deployer, and fund it with Sepolia test ETH only.
+
+Requests are reserved atomically before sending: ten per connection per hour, one reservation per recipient, and a default global daily budget of 0.12 test ETH. Failed reservations can consume quota deliberately. Configure `DRIP_DAILY_BUDGET_ETH` to adjust the budget. A confirmed funding receipt is required before the sender lease is released normally; ambiguous broadcasts are never blindly retried. Pending sender nonces block another send.
+
+Do not expose the server directly behind an untrusted IP-forwarding proxy. On Vercel, use its ingress identity headers. The daily budget limits damage even when address or IP identities change. This is not Sybil resistance.
+
+If funding is disabled or exhausted, players can use their own funded Sepolia wallets. An existing demo wallet with insufficient gas must be topped up directly or reset; the faucet does not repeatedly refill it. Closing a tab loses its demo keys, so use an injected wallet for resumable play across sessions.
+
+### Contract release
+
+The default deploy target is `SignalRoom`; `Probe` must be selected explicitly if needed.
+
+1. Set `DEPLOYER_PRIVATE_KEY` and `SEPOLIA_RPC_URL` in the root `.env`.
+2. Run `cd contracts && npm run deploy:sepolia`.
+3. Record the emitted address, deployment transaction and block.
+4. Run `npm run verify:sepolia -- <address>` with `ETHERSCAN_API_KEY` configured.
+5. Set `NEXT_PUBLIC_CONTRACT` and `NEXT_PUBLIC_DEPLOY_BLOCK` before rebuilding the website. Set the checker contract argument and `DEPLOY_BLOCK` for a different deployment.
+6. Run `npm run check:deployment` with `GAME_ADDRESS` set to the new address to compare runtime bytecode exactly.
+7. Play a full test round, then `cd checker && npm run check -- <roomId> <address>`. The default is strict: all three challenges must be revealed and the match finished. `--partial` checks only available settled challenges and explicitly does not certify a full round.
+
+The lint policy enforces recommended security rules and formatting. Gas-indexing suggestions are disabled to preserve the deployed event ABI; exhaustive NatSpec tagging is not required by the lint policy. Contract functions retain their narrative rule and trust documentation.
+
+## Three-minute demo recording script
+
+This is a recording plan, not evidence of a completed video. Use the actual deployed release, authentic screen capture, and the presenter's own voice. Do not fabricate player footage or transaction confirmations.
+
+| Time | Show | Presenter script / purpose |
+| --- | --- | --- |
+| 0:00?0:20 | Presenter and two private terminals | ?You each hold four signals. Only one works for both. Can you find it with one clue each?? |
+| 0:20?0:40 | Worked example, then real room creation | Explain rows, halves, two attempts, and 2/1/0 scoring. Clearly label the practice example. |
+| 0:40?1:15 | Two separate browsers/devices in a real Sepolia room | Reveal each player's own hand privately; show the denied cross-player read. Explain that the contract deals under encryption. |
+| 1:15?1:50 | Public clues, encrypted locks, successful connection | Show the encryption/signing/confirmation steps. If cutting waits, label the edit; do not imply instant settlement. |
+| 1:50?2:20 | Finished receipt and independent checker | Show the transaction links and score recomputation. Explain that KMS proofs authenticate decryption, not an independent randomness audit. |
+| 2:20?2:40 | Ghost training, pass-and-play, reconnect controls | Explain training and device privacy limits. Mention no stake, token, or prize. |
+| 2:40?3:00 | Presenter, live URL and repository | ?On a public chain the answer would be visible. Here the chain can act as the dealer without showing either hand. Play Signal Room.? |
+
+Upload the finished video, replace this status with its URL, then publish the thread above and add its URL. Neither publication is complete until a real public link exists.
+
+## First-time playtest protocol
+
+Invite five independent pairs. Record consented anonymous observations: time to understand clues, time to first connection, full-match completion, errors requiring help, whether they request a rematch, and one confusing moment. Distinguish chain waiting time from decision time. Do not count automated browser runs as human playtests. The current stronger strategy guarantees connection within two attempts; Ghost is explicitly training, not a claim of deep competitive difficulty. Future difficulty variants need new contract design, balance review and deployment.
+
 
 ## Repository layout
 
@@ -194,3 +253,7 @@ evidence/   real Sepolia gate log, live round transcript, checker output
 internal/   source brief (gitignored)
 screenshots/ phone and desktop screens (gitignored)
 ```
+
+## Dependency audit scope
+
+The December 14 remediation updates vulnerable WebSocket, temporary-file, serialization, and integer-library dependencies through compatible overrides. No high/critical advisories remained in the contracts tooling audit after those patches. Low/moderate transitive advisories remain in the Hardhat 2 / ethers 5 / coverage/type-generation ecosystem; some have no compatible upstream fix. Do not use `npm audit fix --force`: its proposed major migrations/downgrades break this Zama toolchain. Treat these as tracked developer-tool limitations, not evidence of an exploitable deployed Solidity contract. The frontend dependency installation audit reported zero vulnerabilities. Re-run audits before release because advisory databases change.

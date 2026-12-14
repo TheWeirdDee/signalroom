@@ -8,6 +8,7 @@ import { attemptRead } from "@/lib/fhe";
 import { Phase, PHASE_NAME } from "@/lib/rules";
 import { useNow, useRoom } from "@/lib/useRoom";
 import { short, type Wallet } from "@/lib/wallet";
+import { HISTORY_KEY, type RecentMatch } from "./RecentMatches";
 import { PrivateTerminal } from "./PrivateTerminal";
 import { ClueBoard, Notice, Readiness, ResultBanner, RevealCard, StepList } from "./ui";
 
@@ -39,7 +40,7 @@ function pendingSettle(r?: Room, c?: Challenge): SettleKind | null {
 const fmt = (s: number) => (s <= 0 ? "0:00" : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`);
 
 export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; seats: Partial<Record<Seat, Wallet>>; mode: Mode; onRematch?: () => void }) {
-  const { room, current: c, past, error: readErr, loading, refresh } = useRoom(roomId);
+  const { room, current: c, past, error: readErr, loading, lastUpdated, refresh } = useRoom(roomId);
   const now = useNow();
   const [steps, setSteps] = useState<Step[]>([]);
   const [stepsTitle, setStepsTitle] = useState<string>();
@@ -66,7 +67,16 @@ export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; s
   const myTurn = !!mySeat && acting.includes(mySeat);
   const pending = pendingSettle(room, c);
 
+  useEffect(() => {
+    if (!room || !mySeat) return;
+    try {
+      const items: RecentMatch[] = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]");
+      localStorage.setItem(HISTORY_KEY, JSON.stringify([{ id: roomId.toString(), mode, phase: room.phase, rating: room.rating }, ...items.filter(r => r.id !== roomId.toString())].slice(0, 10)));
+    } catch { /* local history never blocks a match */ }
+  }, [roomId, room?.phase, room?.rating, mySeat, mode]);
+
   // Pass-and-play: hand the device over whenever the other operator must act (and after every lock).
+  const settlementKey = pending && room && c ? `${roomId}-${pending}-${room.challengeIndex}-${c.attempt}` : "";
   useEffect(() => {
     if (mode !== "pass" || busy || !room) return;
     if (acting.length && !acting.includes(viewSeat)) {
@@ -109,15 +119,17 @@ export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; s
   const doSettle = useCallback((kind: SettleKind) => settler && run(
     kind === "ghostClue" ? "Opening Ghost's clue" : kind === "attempt" ? "Checking the connection" : "Opening this challenge for everyone",
     (on) => settle(kind, roomId, settler, on)), [run, roomId, settler]);
+  const settlementAction = useRef(doSettle);
+  settlementAction.current = doSettle;
   useEffect(() => {
-    if (!pending || !settler || busy || !c || !room) return;
-    const key = `${pending}-${room.challengeIndex}-${c.attempt}`;
+    if (!pending || !settler || busy || !settlementKey) return;
+    const key = settlementKey;
     if (settleTried.current === key) return;
     // In a two-browser game Operator A settles at once and Operator B steps in after 20 s if A is gone.
     const delay = mode === "remote" && mySeat === "B" ? 20_000 : 0;
-    const t = setTimeout(() => { settleTried.current = key; doSettle(pending); }, delay);
+    const t = setTimeout(() => { settleTried.current = key; settlementAction.current(pending); }, delay);
     return () => clearTimeout(t);
-  }, [pending, settler, busy, c, room, mode, mySeat, doSettle]);
+  }, [pending, !!settler, busy, settlementKey, mode, mySeat]);
 
   if (loading && !room) return <div className="panel"><p><span className="spinner" /> Reading room #{roomId.toString()} from Sepolia…</p></div>;
   if (readErr && !room) return <Notice kind="error">{readErr} <button className="btn small" onClick={refresh}>Retry</button></Notice>;
@@ -143,7 +155,8 @@ export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; s
   }
 
   return (
-    <div className="game">
+    <div className="game console-shell">
+      {readErr && <Notice kind="warn">Connection interrupted. The displayed round may be out of date. {lastUpdated && <>Last synced {new Date(lastUpdated).toLocaleTimeString()}. </>}{readErr} <button className="btn small" onClick={refresh}>Reconnect</button></Notice>}
       <header className="game-head">
         <div>
           <p className="eyebrow">Room #{roomId.toString()} · {mode === "ghost" ? "Solo with Ghost, an onchain bot" : mode === "pass" ? "Pass and play · demo wallets" : "Two players"}</p>
@@ -166,6 +179,7 @@ export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; s
 
       {room.phase !== Phase.Waiting && room.phase !== Phase.Expired && room.phase !== Phase.Finished && <ClueBoard c={c} ghost={room.ghost} />}
 
+      {mySeat && room.phase === Phase.Clues && <p className="tiny"><Link href="/how" target="_blank">Need help with clues? Open the worked example</Link>. Each move can take 15?60 seconds; your wallet may ask for a signature.</p>}
       {me && c && [Phase.Clues, Phase.Choosing, Phase.Resolving, Phase.Revealing].includes(room.phase) && (
         <PrivateTerminal
           wallet={me}
@@ -179,6 +193,7 @@ export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; s
       )}
 
       <section className="panel action" aria-live="polite">
+        {pending === "ghostClue" && !busy && settler && <button className="btn" onClick={() => doSettle("ghostClue")}>{actionErr ? "Retry opening Ghost’s clue" : "Open Ghost’s clue"}</button>}
         {room.phase === Phase.Waiting && mySeat === "A" && <InviteBox room={room} />}
         {room.phase === Phase.Waiting && mySeat !== "A" && <p>Waiting for Operator B to join.</p>}
 
@@ -243,14 +258,14 @@ export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; s
         {room.phase === Phase.Expired && (
           <div>
             <h2>This room was closed</h2>
-            <p>{room.forfeitMask === 0 ? "The creator cancelled it before anyone joined." : `It timed out: ${[room.forfeitMask & 1 ? "Operator A" : "", room.forfeitMask & 2 ? (room.playerB === "0x0000000000000000000000000000000000000000" ? "the invited partner" : "Operator B") : ""].filter(Boolean).join(" and ")} did not move in time. No secrets were opened.`}</p>
+            <p>{room.forfeitMask === 0 ? "The creator cancelled it before anyone joined." : `It timed out: ${[room.forfeitMask & 1 ? "Operator A" : "", room.forfeitMask & 2 ? (room.playerB === "0x0000000000000000000000000000000000000000" ? "the invited partner" : "Operator B") : ""].filter(Boolean).join(" and ")} did not move in time. Closing opened no additional secrets; earlier completed challenges remain public.`}</p>
             {onRematch && <button className="btn primary" onClick={onRematch}>Start a new match</button>}
           </div>
         )}
 
         {expirable && (seats.A || seats.B) && (
           <div className="expire">
-            <p>{myTurn ? "Your time ran out." : `${acting.map((s) => `Operator ${s}`).join(" and ") || "The other player"} did not move in time.`} Anyone can close this room; nothing secret is opened.</p>
+            <p>{myTurn ? "Your time ran out." : `${acting.map((s) => `Operator ${s}`).join(" and ") || "The other player"} did not move in time.`} Anyone can close this room; closing opens no additional secrets.</p>
             <button className="btn" disabled={busy} onClick={() => run("Closing the room", (on) => simpleTx((seats.A ?? seats.B)!, "expireRoom", [roomId], "Close room", on))}>Close this room</button>
           </div>
         )}
@@ -266,7 +281,7 @@ export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; s
           <button className="btn small" onClick={async () => {
             setDenied("Asking…");
             const r = await attemptRead(me, otherMaskHandle);
-            setDenied(r.ok ? `UNEXPECTED: read value ${r.value}` : `Denied ✓ ${r.error.slice(0, 260)}`);
+            setDenied(r.ok ? `UNEXPECTED: read value ${r.value}` : `${r.denied ? "Denied" : "Access check unavailable; retry"} ${r.error.slice(0, 260)}`);
           }}>Attempt the read with {short(me.address)}</button>
           {denied && <pre className="denied-out">{denied}</pre>}
         </details>

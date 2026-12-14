@@ -20,16 +20,16 @@ export type Challenge = {
   points: number; revealed: boolean; clearMaskA: number; clearMaskB: number; clearSelA: number[]; clearSelB: number[]; drawnAt: number;
 };
 
-export async function readRoom(id: bigint): Promise<Room> {
-  const r = (await publicClient.readContract({ address: CONTRACT, abi, functionName: "getRoom", args: [id] })) as readonly unknown[];
+export async function readRoom(id: bigint, blockNumber?: bigint): Promise<Room> {
+  const r = (await publicClient.readContract({ address: CONTRACT, abi, functionName: "getRoom", args: [id], blockNumber })) as readonly unknown[];
   return {
     id, playerA: r[0] as Hex, playerB: r[1] as Hex, invited: r[2] as Hex, ghost: r[3] as boolean, phase: Number(r[4]) as Phase,
     challengeIndex: Number(r[5]), rating: Number(r[6]), forfeitMask: Number(r[7]), createdAt: Number(r[8]), deadline: Number(r[9]),
   };
 }
 
-export async function readChallenge(id: bigint, idx: number): Promise<Challenge> {
-  const c = (await publicClient.readContract({ address: CONTRACT, abi, functionName: "getChallenge", args: [id, idx] })) as any;
+export async function readChallenge(id: bigint, idx: number, blockNumber?: bigint): Promise<Challenge> {
+  const c = (await publicClient.readContract({ address: CONTRACT, abi, functionName: "getChallenge", args: [id, idx], blockNumber })) as any;
   const n = (x: unknown) => Number(x);
   return {
     maskA: c.maskA, maskB: c.maskB, selA: [...c.selA], selB: [...c.selB], success: [...c.success], ghostHalf: c.ghostHalf,
@@ -53,11 +53,25 @@ export async function readCounters() {
 export type RoomLog = { event: string; args: Record<string, unknown>; tx: Hex; block: bigint };
 
 /** Every event of a room, oldest first. Reads in chunks from the deployment block. */
-export async function readRoomLogs(id: bigint): Promise<RoomLog[]> {
+const completedLogCache = new Map<string, RoomLog[]>();
+export async function readRoomLogs(id: bigint, createdAt?: number, finished = false): Promise<RoomLog[]> {
+  const cacheKey = `${CONTRACT}-${id}`;
+  if (finished && completedLogCache.has(cacheKey)) return completedLogCache.get(cacheKey)!;
   const latest = await logClient.getBlockNumber();
   const out: RoomLog[] = [];
   const step = 25_000n;
-  for (let from = DEPLOY_BLOCK; from <= latest; from += step) {
+  // Locate the creation timestamp so old rooms do not require scanning the entire deployment history.
+  let start = DEPLOY_BLOCK;
+  if (createdAt) {
+    let low = DEPLOY_BLOCK, high = latest;
+    while (low < high) {
+      const mid = (low + high) / 2n;
+      const block = await logClient.getBlock({ blockNumber: mid });
+      if (block.timestamp < BigInt(createdAt)) low = mid + 1n; else high = mid;
+    }
+    start = low;
+  }
+  for (let from = start; from <= latest; from += step) {
     const to = from + step - 1n > latest ? latest : from + step - 1n;
     const logs = await logClient.getContractEvents({ address: CONTRACT, abi, args: { roomId: id }, fromBlock: from, toBlock: to } as any);
     for (const l of logs as any[]) {
@@ -65,6 +79,7 @@ export async function readRoomLogs(id: bigint): Promise<RoomLog[]> {
       out.push({ event: l.eventName, args: l.args, tx: l.transactionHash, block: l.blockNumber });
     }
   }
+  if (finished) completedLogCache.set(cacheKey, out);
   return out;
 }
 

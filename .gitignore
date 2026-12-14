@@ -17,3 +17,8 @@ screenshots/
 *.tsbuildinfo
 .vercel
 .env*
+
+contracts/dist/
+
+!.env.example
+!web/.env.example

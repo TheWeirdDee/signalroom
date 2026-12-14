@@ -93,16 +93,55 @@ contract SignalRoom is ZamaEthereumConfig {
 
     // ------------------------------------------------------------------ events
 
-    event RoomCreated(uint256 indexed roomId, address indexed playerA, address indexed invited, bool ghost);
+    event RoomCreated(
+        uint256 indexed roomId,
+        address indexed playerA,
+        address indexed invited,
+        bool ghost
+    );
     event RoomJoined(uint256 indexed roomId, address indexed playerB);
     event RoomCancelled(uint256 indexed roomId);
-    event ChallengeDrawn(uint256 indexed roomId, uint8 indexed challenge, bytes32 maskA, bytes32 maskB);
-    event ClueSent(uint256 indexed roomId, uint8 indexed challenge, uint8 seat, uint8 clue);
-    event GhostClueRequested(uint256 indexed roomId, uint8 indexed challenge, bytes32 ghostHalf);
-    event ChoiceLocked(uint256 indexed roomId, uint8 indexed challenge, uint8 attempt, uint8 seat, bytes32 handle);
-    event AttemptSealed(uint256 indexed roomId, uint8 indexed challenge, uint8 attempt, bytes32 successHandle);
-    event AttemptSettled(uint256 indexed roomId, uint8 indexed challenge, uint8 attempt, bool connected);
-    event RevealRequested(uint256 indexed roomId, uint8 indexed challenge, bytes32[] handles);
+    event ChallengeDrawn(
+        uint256 indexed roomId,
+        uint8 indexed challenge,
+        bytes32 maskA,
+        bytes32 maskB
+    );
+    event ClueSent(
+        uint256 indexed roomId,
+        uint8 indexed challenge,
+        uint8 seat,
+        uint8 clue
+    );
+    event GhostClueRequested(
+        uint256 indexed roomId,
+        uint8 indexed challenge,
+        bytes32 ghostHalf
+    );
+    event ChoiceLocked(
+        uint256 indexed roomId,
+        uint8 indexed challenge,
+        uint8 attempt,
+        uint8 seat,
+        bytes32 handle
+    );
+    event AttemptSealed(
+        uint256 indexed roomId,
+        uint8 indexed challenge,
+        uint8 attempt,
+        bytes32 successHandle
+    );
+    event AttemptSettled(
+        uint256 indexed roomId,
+        uint8 indexed challenge,
+        uint8 attempt,
+        bool connected
+    );
+    event RevealRequested(
+        uint256 indexed roomId,
+        uint8 indexed challenge,
+        bytes32[] handles
+    );
     event ChallengeSettled(
         uint256 indexed roomId,
         uint8 indexed challenge,
@@ -163,7 +202,8 @@ contract SignalRoom is ZamaEthereumConfig {
         if (r.phase != Phase.Waiting) revert WrongPhase();
         if (block.timestamp > r.deadline) revert TooLate();
         if (msg.sender == r.playerA) revert SameAddress();
-        if (r.invited != address(0) && r.invited != msg.sender) revert NotInvited();
+        if (r.invited != address(0) && r.invited != msg.sender)
+            revert NotInvited();
         r.playerB = msg.sender;
         emit RoomJoined(roomId, msg.sender);
         _startChallenge(roomId, r, 0);
@@ -224,7 +264,11 @@ contract SignalRoom is ZamaEthereumConfig {
             if (r.ghost) {
                 // Ghost's clue is the truthful half of its pick, opened only now so the order A then B holds.
                 FHE.makePubliclyDecryptable(c.ghostHalf);
-                emit GhostClueRequested(roomId, idx, FHE.toBytes32(c.ghostHalf));
+                emit GhostClueRequested(
+                    roomId,
+                    idx,
+                    FHE.toBytes32(c.ghostHalf)
+                );
             }
         } else if (msg.sender == r.playerB && !r.ghost) {
             if (c.clueA == 0) revert NotYourTurn();
@@ -239,7 +283,11 @@ contract SignalRoom is ZamaEthereumConfig {
     }
 
     /// @notice Anyone relays the KMS-signed cleartext of Ghost's half; it becomes Ghost's public clue.
-    function settleGhostClue(uint256 roomId, bytes calldata cleartexts, bytes calldata proof) external {
+    function settleGhostClue(
+        uint256 roomId,
+        bytes calldata cleartexts,
+        bytes calldata proof
+    ) external {
         Room storage r = _room(roomId);
         if (!r.ghost || r.phase != Phase.Clues) revert WrongPhase();
         uint8 idx = r.challengeIndex;
@@ -257,7 +305,11 @@ contract SignalRoom is ZamaEthereumConfig {
 
     /// @notice Lock an encrypted frequency choice (0..7). The value is masked to its low three bits.
     ///         A frequency that is not one of the player's own four active ones counts as a failed attempt.
-    function lockChoice(uint256 roomId, externalEuint8 input, bytes calldata inputProof) external {
+    function lockChoice(
+        uint256 roomId,
+        externalEuint8 input,
+        bytes calldata inputProof
+    ) external {
         Room storage r = _room(roomId);
         if (r.phase != Phase.Choosing) revert WrongPhase();
         if (block.timestamp > r.deadline) revert TooLate();
@@ -296,7 +348,11 @@ contract SignalRoom is ZamaEthereumConfig {
     }
 
     /// @notice Anyone relays the KMS-signed result of a first attempt. Opens attempt two or the reveal.
-    function settleAttempt(uint256 roomId, bytes calldata cleartexts, bytes calldata proof) external {
+    function settleAttempt(
+        uint256 roomId,
+        bytes calldata cleartexts,
+        bytes calldata proof
+    ) external {
         Room storage r = _room(roomId);
         if (r.phase != Phase.Resolving) revert WrongPhase();
         uint8 idx = r.challengeIndex;
@@ -321,7 +377,11 @@ contract SignalRoom is ZamaEthereumConfig {
     /// @notice Anyone relays the KMS-signed transcript of a finished challenge. The contract loads the expected
     ///         handles itself (never from the caller), verifies the proof, stores everything for the receipt,
     ///         and draws the next challenge or ends the match.
-    function settleChallenge(uint256 roomId, bytes calldata cleartexts, bytes calldata proof) external {
+    function settleChallenge(
+        uint256 roomId,
+        bytes calldata cleartexts,
+        bytes calldata proof
+    ) external {
         Room storage r = _room(roomId);
         if (r.phase != Phase.Revealing) revert WrongPhase();
         uint8 idx = r.challengeIndex;
@@ -339,7 +399,12 @@ contract SignalRoom is ZamaEthereumConfig {
             if (!r.ghost) c.clearSelB[1] = _u3(v[k++]);
             if (v[k] > 1) revert BadCleartexts();
             c.result[1] = v[k++] == 1 ? RESULT_CONNECTED : RESULT_FAILED;
-            emit AttemptSettled(roomId, idx, 1, c.result[1] == RESULT_CONNECTED);
+            emit AttemptSettled(
+                roomId,
+                idx,
+                1,
+                c.result[1] == RESULT_CONNECTED
+            );
         }
         if (r.ghost) {
             uint8 g = _u3(v[k++]);
@@ -347,10 +412,21 @@ contract SignalRoom is ZamaEthereumConfig {
             if (c.attempt == 1) c.clearSelB[1] = g;
         }
         c.revealed = true;
-        c.points = c.result[0] == RESULT_CONNECTED ? 2 : (c.result[1] == RESULT_CONNECTED ? 1 : 0);
+        c.points =
+            c.result[0] == RESULT_CONNECTED
+                ? 2
+                : (c.result[1] == RESULT_CONNECTED ? 1 : 0);
         r.rating += c.points;
         r.settledChallenges++;
-        emit ChallengeSettled(roomId, idx, c.clearMaskA, c.clearMaskB, c.clearSelA, c.clearSelB, c.points);
+        emit ChallengeSettled(
+            roomId,
+            idx,
+            c.clearMaskA,
+            c.clearMaskB,
+            c.clearSelA,
+            c.clearSelB,
+            c.points
+        );
 
         if (idx + 1 < CHALLENGES_PER_MATCH) {
             _startChallenge(roomId, r, idx + 1);
@@ -418,7 +494,10 @@ contract SignalRoom is ZamaEthereumConfig {
         uint64 drawnAt;
     }
 
-    function getChallenge(uint256 roomId, uint8 idx) external view returns (ChallengeView memory v) {
+    function getChallenge(
+        uint256 roomId,
+        uint8 idx
+    ) external view returns (ChallengeView memory v) {
         Challenge storage c = _challenges[roomId][idx];
         v.maskA = FHE.toBytes32(c.maskA);
         v.maskB = FHE.toBytes32(c.maskB);
@@ -444,7 +523,9 @@ contract SignalRoom is ZamaEthereumConfig {
     }
 
     /// @notice The exact, ordered handle list that settleChallenge verifies for the current challenge.
-    function revealHandles(uint256 roomId) external view returns (bytes32[] memory) {
+    function revealHandles(
+        uint256 roomId
+    ) external view returns (bytes32[] memory) {
         Room storage r = _rooms[roomId];
         return _revealHandles(r, _challenges[roomId][r.challengeIndex]);
     }
@@ -457,7 +538,11 @@ contract SignalRoom is ZamaEthereumConfig {
     }
 
     /// @dev Draws two masks that share exactly one column, without revealing which.
-    function _startChallenge(uint256 roomId, Room storage r, uint8 idx) private {
+    function _startChallenge(
+        uint256 roomId,
+        Room storage r,
+        uint8 idx
+    ) private {
         Challenge storage c = _challenges[roomId][idx];
         euint8 maskA = FHE.randEuint8(16);
         euint8 forced = FHE.randEuint8(4);
@@ -501,7 +586,12 @@ contract SignalRoom is ZamaEthereumConfig {
         r.challengeIndex = idx;
         r.phase = Phase.Clues;
         r.deadline = uint64(block.timestamp + TURN_TIMEOUT);
-        emit ChallengeDrawn(roomId, idx, FHE.toBytes32(maskA), FHE.toBytes32(fixedB));
+        emit ChallengeDrawn(
+            roomId,
+            idx,
+            FHE.toBytes32(maskA),
+            FHE.toBytes32(fixedB)
+        );
     }
 
     /// @dev Is `sel` one of the frequencies active in `mask`? Row bit of mask at column (sel >> 1) == sel & 1.
@@ -512,7 +602,13 @@ contract SignalRoom is ZamaEthereumConfig {
         return FHE.eq(bit, row);
     }
 
-    function _sealAttempt(uint256 roomId, Room storage r, Challenge storage c, uint8 idx, uint8 a) private {
+    function _sealAttempt(
+        uint256 roomId,
+        Room storage r,
+        Challenge storage c,
+        uint8 idx,
+        uint8 a
+    ) private {
         ebool validA = _valid(c.maskA, c.selA[a]);
         ebool same = FHE.eq(c.selA[a], c.selB[a]);
         ebool ok;
@@ -533,7 +629,12 @@ contract SignalRoom is ZamaEthereumConfig {
         }
     }
 
-    function _requestReveal(uint256 roomId, Room storage r, Challenge storage c, uint8 idx) private {
+    function _requestReveal(
+        uint256 roomId,
+        Room storage r,
+        Challenge storage c,
+        uint8 idx
+    ) private {
         // Same fixed order as _revealHandles.
         FHE.makePubliclyDecryptable(c.maskA);
         FHE.makePubliclyDecryptable(c.maskB);
@@ -552,7 +653,10 @@ contract SignalRoom is ZamaEthereumConfig {
 
     /// @dev Fixed order: maskA, maskB, selA[0], selB[0] (humans), then if a second attempt happened
     ///      selA[1], selB[1] (humans), success[1]; Ghost rooms end with the Ghost choice.
-    function _revealHandles(Room storage r, Challenge storage c) private view returns (bytes32[] memory h) {
+    function _revealHandles(
+        Room storage r,
+        Challenge storage c
+    ) private view returns (bytes32[] memory h) {
         uint256 n = 4 + (c.attempt == 1 ? (r.ghost ? 2 : 3) : 0);
         h = new bytes32[](n);
         uint256 k = 0;

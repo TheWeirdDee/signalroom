@@ -3,8 +3,9 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { readRoom, explainError, type Room } from "@/lib/chain";
 import { simpleTx, type Step } from "@/lib/actions";
+import { resetWalletSdks } from "@/lib/fhe";
 import { Phase } from "@/lib/rules";
-import { connectInjected, demoWallet, short, type Wallet } from "@/lib/wallet";
+import { connectInjected, restoreWallet, short, type Wallet } from "@/lib/wallet";
 import { GameView } from "@/components/GameView";
 import { WalletPicker } from "@/components/WalletPicker";
 import { Back, Notice, StepList } from "@/components/ui";
@@ -26,16 +27,21 @@ function Play() {
   // Resume: a demo wallet from this tab, or a browser wallet connected earlier in this tab.
   useEffect(() => {
     (async () => {
-      const d = demoWallet("me", false);
-      if (d) setWallet(d);
-      else if (sessionStorage.getItem("signalroom.wallet") === "injected") { try { setWallet(await connectInjected()); } catch { /* ignore */ } }
+      setWallet(await restoreWallet());
       setRestored(true);
     })();
   }, []);
-  useEffect(() => { if (id !== null) readRoom(id).then(setRoom).catch((e) => setErr(explainError(e))); }, [id, steps]);
+  useEffect(() => { if (id !== null) readRoom(id).then(r => { setRoom(r); setErr(undefined); }).catch((e) => setErr(explainError(e))); }, [id, steps]);
+
+  useEffect(() => {
+    const eth = window.ethereum;
+    const changed = () => { resetWalletSdks(); if (wallet?.kind === "injected") { setWallet(null); setErr("Your wallet account or network changed. Reconnect to continue."); } };
+    eth?.on?.("accountsChanged", changed); eth?.on?.("chainChanged", changed);
+    return () => { eth?.removeListener?.("accountsChanged", changed); eth?.removeListener?.("chainChanged", changed); };
+  }, [wallet?.kind]);
 
   if (id === null) return <div className="narrow"><Back /><Notice kind="error">This link has no room number. Start a new match from the home page.</Notice></div>;
-  if (err) return <div className="narrow"><Back /><Notice kind="error">{err}</Notice></div>;
+  if (err && !room) return <div className="narrow"><Back /><Notice kind="error">{err} <button className="btn" onClick={() => { setErr(undefined); readRoom(id).then(setRoom).catch(e => setErr(explainError(e))); }}>Retry</button></Notice></div>;
   if (!room || !restored) return <div className="narrow"><p><span className="spinner" /> Reading room #{id.toString()} from Sepolia…</p></div>;
   if (room.phase === Phase.None) return <div className="narrow"><Back /><Notice kind="error">Room #{id.toString()} does not exist.</Notice></div>;
 
@@ -57,9 +63,10 @@ function Play() {
         <Notice kind="warn">When each challenge ends, its signals and choices become <strong>permanently public</strong> on Sepolia. Wallets and timing are visible. Talk freely on your call, but never describe your screen.</Notice>
         {pinned && <p className="tiny">This seat is reserved for {short(room.invited)}.</p>}
         {!wallet ? <WalletPicker slot="me" onReady={setWallet} cta="Join" /> : !allowed ? (
-          <Notice kind="error">This room is reserved for a different wallet ({short(room.invited)}). You are {short(wallet.address)}.</Notice>
+          <Notice kind="error">This room is reserved for a different wallet ({short(room.invited)}). You are {short(wallet.address)}. <button className="btn small" onClick={() => { resetWalletSdks(); setWallet(null); }}>Change wallet</button></Notice>
         ) : (
           <div className="panel">
+            <button className="btn small" onClick={() => { resetWalletSdks(); setWallet(null); }}>Change wallet</button>
             <p>Joining as {wallet.label} <code>{short(wallet.address)}</code>. Joining also draws the first challenge onchain.</p>
             <button className="btn primary big" disabled={busy} onClick={async () => {
               setBusy(true);
@@ -67,6 +74,7 @@ function Play() {
               finally { setBusy(false); }
             }}>Join as Operator B</button>
             <StepList steps={steps} />
+            {err && <Notice kind="error">{err}</Notice>}
           </div>
         )}
       </div>
@@ -75,6 +83,8 @@ function Play() {
 
   return (
     <div className="wide">
+      {err && <Notice kind="error">{err}</Notice>}
+      {!wallet ? <WalletPicker slot="me" onReady={w => { resetWalletSdks(); setWallet(w); setErr(undefined); }} cta="Connect to this room" /> : <button className="btn small" onClick={() => { resetWalletSdks(); setWallet(null); }}>Change wallet</button>}
       {!isA && !isB && <Notice>You are watching room #{id.toString()} read-only. {wallet ? `Your ${wallet.label} ${short(wallet.address)} is not a player here.` : ""}</Notice>}
       <GameView roomId={id} seats={seats} mode={room.ghost ? "ghost" : "remote"} onRematch={isA || isB ? rematch : undefined} />
     </div>

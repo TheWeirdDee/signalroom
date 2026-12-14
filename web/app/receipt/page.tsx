@@ -17,50 +17,63 @@ function Receipt() {
   const id = raw && /^\d+$/.test(raw) ? BigInt(raw) : null;
   const [data, setData] = useState<Data>();
   const [err, setErr] = useState<string>();
+  const [logsError, setLogsError] = useState<string>();
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (id === null) return;
+    let active = true;
+    setData(undefined); setErr(undefined); setLogsError(undefined);
     (async () => {
       try {
-        const room = await readRoom(id);
+        const block = await (await import("@/lib/chain")).publicClient.getBlockNumber({ cacheTime: 0 });
+        const room = await readRoom(id, block);
         if (room.phase === Phase.None) throw new Error(`Room #${id} does not exist.`);
         const n = room.phase === Phase.Waiting ? 0 : room.challengeIndex + 1;
-        const chs = await Promise.all(Array.from({ length: n }, (_, i) => readChallenge(id, i)));
-        const logs = await readRoomLogs(id);
-        setData({ room, chs, logs });
-      } catch (e) { setErr(explainError(e)); }
+        const chs = await Promise.all(Array.from({ length: n }, (_, i) => readChallenge(id, i, block)));
+        if (!active) return;
+        setData({ room, chs, logs: [] });
+        try {
+          const logs = await readRoomLogs(id, room.createdAt, room.phase === Phase.Finished);
+          if (active) setData({ room, chs, logs });
+        } catch (e) { if (active) setLogsError(explainError(e)); }
+      } catch (e) { if (active) setErr(explainError(e)); }
     })();
-  }, [id]);
+    return () => { active = false; };
+  }, [id, attempt]);
 
   if (id === null) return <div className="narrow"><Back /><Notice kind="error">No room number in this link.</Notice></div>;
-  if (err) return <div className="narrow"><Back /><Notice kind="error">{err}</Notice></div>;
+  if (err) return <div className="narrow"><Back /><Notice kind="error">{err} <button className="btn" onClick={() => setAttempt(n => n + 1)}>Retry</button></Notice></div>;
   if (!data) return <div className="narrow"><p><span className="spinner" /> Reading room #{id.toString()} and its transactions from Sepolia…</p></div>;
 
   const { room, chs, logs } = data;
   const revealed = chs.filter((c) => c.revealed);
   return (
-    <div className="narrow receipt">
+    <div className="wide receipt">
       <Back />
-      <p className="eyebrow">Match receipt · room #{id.toString()} · {room.ghost ? "solo with Ghost (onchain bot)" : "two players"}</p>
-      <h1>Synchronization {room.rating}/6</h1>
-      <p className="muted">{PHASE_NAME[room.phase]}. Operator A {short(room.playerA)} · {room.ghost ? "Ghost" : `Operator B ${short(room.playerB)}`}.</p>
-      {room.phase !== Phase.Finished && <Notice>This match is not finished. Only completed challenges are shown; the rest stays encrypted. <Link href={`/play?room=${id}`}>Open the room</Link></Notice>}
+      <div className="receipt-paper">
+        <p className="eyebrow">Match receipt · room #{id.toString()} · {room.ghost ? "solo with Ghost" : "two players"}</p>
+        <h1>Synchronization {room.rating}/6</h1>
+        <p className="muted">{PHASE_NAME[room.phase]}. Operator A {short(room.playerA)} · {room.ghost ? "Ghost" : `Operator B ${short(room.playerB)}`}.</p>
+      </div>
+      {room.phase !== Phase.Finished && <Notice>This match is not finished. Only settled challenge transcripts are shown. Pending disclosures may already be publicly decryptable. <Link href={`/play?room=${id}`}>Open the room</Link></Notice>}
 
       {room.phase === Phase.Finished && <ShareCard room={room} chs={chs} />}
 
       {revealed.map((c, i) => <RevealCard key={i} c={c} index={i} ghost={room.ghost} />)}
-      {revealed.length === 0 && <p>No challenge has finished yet, so nothing has been disclosed.</p>}
+      {revealed.length === 0 && <p>No settled challenge transcript is available yet. A pending disclosure may already be publicly decryptable.</p>}
 
       <section className="panel">
         <h2>What was never decrypted early</h2>
         <ul>
           <li>Each operator&apos;s four signals: readable only by that operator&apos;s wallet until the challenge ended.{room.ghost ? " Ghost's signals were readable by nobody." : ""}</li>
-          <li>The column you both shared: computed under encryption, known to nobody, including the deployer.</li>
+          <li>The column you both shared: computed under encryption and not directly disclosed before the challenge ends. Players may infer it from clues and results.</li>
           <li>Every locked choice: encrypted in the player&apos;s browser, opened only after the challenge ended.</li>
           <li>During a challenge the only value published was “connected / not connected”{room.ghost ? ", plus Ghost's clue after Operator A's clue" : ""}.</li>
         </ul>
       </section>
 
+      {logsError && <Notice kind="warn">The stored score is available, but transaction history could not load: {logsError} <button className="btn" onClick={() => setAttempt(n => n + 1)}>Retry history</button></Notice>}
       <CheckDrawer data={data} />
     </div>
   );
@@ -104,6 +117,7 @@ function CheckDrawer({ data }: { data: Data }) {
   const reverify = async () => {
     setRunning(true); setRerun([]);
     const out: string[] = [];
+    if (!by("RevealRequested").length) { setRerun(["No disclosure events loaded. Load transaction history before verifying decryptions."]); setRunning(false); return; }
     for (const l of by("RevealRequested")) {
       const idx = Number(l.args.challenge);
       const handles = l.args.handles as Hex[];
@@ -190,20 +204,20 @@ function ShareCard({ room, chs }: { room: Room; chs: Challenge[] }) {
     const cv = ref.current; if (!cv) return;
     const g = cv.getContext("2d")!; const W = 1080, H = 1080;
     cv.width = W; cv.height = H;
-    g.fillStyle = "#0b1015"; g.fillRect(0, 0, W, H);
-    g.fillStyle = "#7ee0c3"; g.font = "600 44px system-ui, sans-serif"; g.fillText("SIGNAL ROOM", 80, 130);
-    g.fillStyle = "#e8eef2"; g.font = "800 300px system-ui, sans-serif"; g.fillText(`${room.rating}`, 80, 470);
+    g.fillStyle = "#15110e"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#e7a63c"; g.font = "600 44px system-ui, sans-serif"; g.fillText("SIGNAL ROOM", 80, 130);
+    g.fillStyle = "#ece3d2"; g.font = "800 300px system-ui, sans-serif"; g.fillText(`${room.rating}`, 80, 470);
     const w = g.measureText(`${room.rating}`).width;
-    g.fillStyle = "#8ea3b0"; g.font = "600 120px system-ui, sans-serif"; g.fillText("/6", 100 + w, 470);
-    g.fillStyle = "#e8eef2"; g.font = "500 48px system-ui, sans-serif"; g.fillText(room.ghost ? "in sync with Ghost, an onchain bot" : "in sync, without seeing each other's signals", 80, 560);
+    g.fillStyle = "#9b8c76"; g.font = "600 120px system-ui, sans-serif"; g.fillText("/6", 100 + w, 470);
+    g.fillStyle = "#ece3d2"; g.font = "500 48px system-ui, sans-serif"; g.fillText(room.ghost ? "in sync with Ghost, an onchain bot" : "in sync, without seeing each other's signals", 80, 560);
     chs.forEach((c, i) => {
       const x = 80 + i * 320, y = 660;
-      g.fillStyle = c.points === 2 ? "#7ee0c3" : c.points === 1 ? "#f3c969" : "#5a6b76";
+      g.fillStyle = c.points === 2 ? "#7fae54" : c.points === 1 ? "#e7a63c" : "#6d6152";
       g.fillRect(x, y, 280, 160);
-      g.fillStyle = "#0b1015"; g.font = "700 56px system-ui, sans-serif";
+      g.fillStyle = c.points === 0 ? "#ece3d2" : "#1c1204"; g.font = "700 56px system-ui, sans-serif";
       g.fillText(c.points === 2 ? "1st try" : c.points === 1 ? "2nd try" : "missed", x + 24, y + 100);
     });
-    g.fillStyle = "#8ea3b0"; g.font = "400 34px system-ui, sans-serif";
+    g.fillStyle = "#9b8c76"; g.font = "400 34px system-ui, sans-serif";
     g.fillText(`Room #${room.id} · Sepolia · encrypted with Zama FHE`, 80, 960);
     setUrl(cv.toDataURL("image/png"));
   }, [room, chs]);

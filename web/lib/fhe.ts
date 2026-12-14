@@ -7,6 +7,7 @@ import type { Wallet } from "./wallet";
 
 type Sdk = import("@zama-fhe/sdk").ZamaSDK;
 const sdks = new Map<string, Promise<Sdk>>();
+export function resetWalletSdks() { sdks.clear(); }
 let readOnly: Promise<Sdk> | null = null;
 
 async function build(wallet?: Wallet): Promise<Sdk> {
@@ -70,13 +71,14 @@ export async function readPrivate(wallet: Wallet, handles: Hex[]): Promise<Recor
 }
 
 /** Try to read a value this wallet is NOT allowed to read. Used for the live "denied read" demonstration. */
-export async function attemptRead(wallet: Wallet, handle: Hex): Promise<{ ok: true; value: number } | { ok: false; error: string }> {
-  const sdk = await sdkFor(wallet);
+export async function attemptRead(wallet: Wallet, handle: Hex): Promise<{ ok: true; value: number } | { ok: false; denied: boolean; error: string }> {
   try {
-    const v = await sdk.decryption.decryptValues([{ encryptedValue: handle, contractAddress: CONTRACT }]);
+    const sdk = await withTimeout(sdkFor(wallet), 30_000, "Wallet setup");
+    const v = await withTimeout(sdk.decryption.decryptValues([{ encryptedValue: handle, contractAddress: CONTRACT }]), 60_000, "Access check");
     return { ok: true, value: Number(v[handle as keyof typeof v]) };
   } catch (e: any) {
-    return { ok: false, error: `${e?.name ?? "Error"}: ${String(e?.message ?? e)}` };
+    const error = `${e?.name ?? "Error"}: ${String(e?.message ?? e)}`;
+    return { ok: false, denied: /NotEntitled|not entitled|not authorized|unauthori[sz]ed|access denied/i.test(error), error };
   }
 }
 
@@ -101,13 +103,17 @@ export async function encryptChoice(wallet: Wallet, freq: number): Promise<{ han
 
 /** Public decryption with the KMS proof, in the exact order given. Anyone can do this once values are public. */
 export async function publicDecrypt(handles: Hex[], wallet?: Wallet) {
-  const sdk = wallet ? await sdkFor(wallet) : await sdkReadOnly();
+  const deadline = Date.now() + 120_000;
   for (let i = 0; ; i++) {
     try {
-      return await sdk.decryption.decryptPublicValues(handles);
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) throw new Error("Public decryption timed out. Please retry.");
+      const sdk = await withTimeout(wallet ? sdkFor(wallet) : sdkReadOnly(), Math.min(30_000, remaining), "Decryption setup");
+      return await withTimeout(sdk.decryption.decryptPublicValues(handles), Math.max(1, deadline - Date.now()), "Public decryption");
     } catch (e: any) {
       const m = String(e?.message) + String(e?.cause?.message);
-      if (i >= 15 || !/not allowed for public decryption|timeout|network|fetch/i.test(m)) throw e;
+      if (Date.now() >= deadline || i >= 5 || !/not allowed for public decryption|timed? ?out|network|fetch/i.test(m)) throw e;
+      if (wallet) sdks.delete(wallet.address.toLowerCase()); else readOnly = null;
       await sleep(2500);
     }
   }

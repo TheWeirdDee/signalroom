@@ -5,9 +5,11 @@ import { readFileSync } from "node:fs";
 import { type Address, type Hex } from "viem";
 import { makeSdk, publicClient, logsClient } from "./sdk.js";
 
-const roomId = BigInt(process.argv[2] ?? "2");
-const ADDR = (process.argv[3] ?? "0x927639f34D95505678c3426E5D6c2dAfBEe156B3") as Address;
-const DEPLOY_BLOCK = 12308172n;
+const args = process.argv.slice(2).filter(a => !a.startsWith("--"));
+const partial = process.argv.includes("--partial");
+const roomId = BigInt(args[0] ?? "2");
+const ADDR = (args[1] ?? "0x927639f34D95505678c3426E5D6c2dAfBEe156B3") as Address;
+const DEPLOY_BLOCK = BigInt(process.env.DEPLOY_BLOCK ?? "12308172");
 const abi = JSON.parse(readFileSync(new URL("./SignalRoom.abi.json", import.meta.url), "utf8"));
 
 // ---- the rules, written independently of the website
@@ -34,10 +36,12 @@ for (let from = DEPLOY_BLOCK; from <= latest; from += 25_000n) {
 }
 const { sdk } = makeSdk();
 let total = 0;
+let revealedCount = 0;
 for (let i = 0; i <= Number(idx) && i < 3; i++) {
   const c = (await publicClient.readContract({ address: ADDR, abi, functionName: "getChallenge", args: [roomId, i] })) as any;
   console.log(`\nChallenge ${i + 1}`);
   if (!c.revealed) { console.log("  not finished: still encrypted, nothing to check"); continue; }
+  revealedCount++;
   const a = Number(c.clearMaskA), b = Number(c.clearMaskB);
   const two = Number(c.result[1]) !== 0;
   const draw = logs.find((l) => l.eventName === "ChallengeDrawn" && Number(l.args.challenge) === i);
@@ -55,7 +59,7 @@ for (let i = 0; i <= Number(idx) && i < 3; i++) {
   const r = await sdk.decryption.decryptPublicValues(opened);
   const vals = opened.map((h) => Number(r.clearValues[h] as any));
   const stored = [a, b, Number(c.clearSelA[0]), ...(ghost ? [] : [Number(c.clearSelB[0])]), ...(two ? [Number(c.clearSelA[1]), ...(ghost ? [] : [Number(c.clearSelB[1])]), Number(c.result[1]) === 1 ? 1 : 0] : []), ...(ghost ? [Number(c.clearSelB[0])] : [])];
-  ok(vals.every((v, k) => v === stored[k]), `public decryption [${vals.join(", ")}] equals stored [${stored.join(", ")}]`);
+  ok(vals.length === stored.length && vals.every((v, k) => v === stored[k]), `public decryption [${vals.join(", ")}] equals stored [${stored.join(", ")}]`);
   if (Number(c.result[0])) {
     const r0 = await sdk.decryption.decryptPublicValues([c.success[0]]);
     ok((Number(r0.clearValues[c.success[0]] as any) === 1) === (Number(c.result[0]) === 1), "attempt 1 result equals its public decryption");
@@ -77,7 +81,8 @@ for (let i = 0; i <= Number(idx) && i < 3; i++) {
   total += pts;
 }
 console.log(`\nRating recomputed ${total}/6, stored ${rating}/6`);
-ok(Number(phase) !== 6 || total === Number(rating), "match rating matches");
-console.log(failures ? `\nFAILED: ${failures} check(s)` : "\nALL CHECKS PASSED");
+ok(total === Number(rating), "match rating matches settled challenges");
+if (!partial) ok(Number(phase) === 6 && Number(idx) === 2 && revealedCount === 3, "full match finished with three revealed challenges");
+console.log(failures ? `\nFAILED: ${failures} check(s)` : (partial ? "\nPARTIAL TRANSCRIPT CHECKS PASSED (not full-match verification)" : "\nALL CHECKS PASSED"));
 console.log("Note: KMS signatures authenticate decryptions under Zama's trust model; they do not prove randomness quality or what players said aloud.");
 process.exit(failures ? 1 : 0);

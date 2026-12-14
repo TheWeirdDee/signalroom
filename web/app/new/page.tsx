@@ -34,9 +34,9 @@ function NewRoom() {
   return (
     <div className="narrow">
       <Back />
-      <h1>{mode === "ghost" ? "Play the Ghost" : "Play with a friend"}</h1>
+      <h1>{mode === "ghost" ? "Train with the Ghost" : "Play with a friend"}</h1>
       {mode === "ghost" ? (
-        <p>Ghost is an onchain bot that plays Operator B. Its signals are dealt like anyone&apos;s and nobody can read them. Its rule is public: it picks the lowest-numbered frequency that is active for both of you, and its clue truthfully names that half. You are Operator A.</p>
+        <p>Ghost is an onchain bot that plays Operator B. Its signals are dealt like anyone&apos;s and nobody can read them. Its rule is public: it picks the lowest-numbered frequency that is active for both of you, and its clue truthfully names that half. You are Operator A. This is a training mode: its half-clue leaves two candidate columns. Your row clue does not change its fixed choice. <a href="/how">Try the worked example first</a>.</p>
       ) : (
         <p>You will be Operator A. You get a link to send; whoever opens it takes the Operator B seat. Play on a call so you can talk, but never describe your screen.</p>
       )}

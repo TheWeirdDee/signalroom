@@ -1,16 +1,16 @@
 {
   "name": "signalroom-contracts",
-  "description": "Hardhat-based template for developing FHEVM Solidity smart contracts",
+  "description": "Encrypted cooperative puzzle on Sepolia using Zama FHE",
   "version": "0.4.1",
   "engines": {
     "node": ">=20",
     "npm": ">=7.0.0"
   },
   "license": "BSD-3-Clause-Clear",
-  "homepage": "https://github.com/zama-ai/fhevm-hardhat-template/README.md",
+  "homepage": "https://github.com/TheWeirdDee/signalroom",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zama-ai/fhevm-hardhat-template.git"
+    "url": "git+https://github.com/TheWeirdDee/signalroom.git"
   },
   "keywords": [
     "fhevm",
@@ -71,19 +71,20 @@
     "compile": "cross-env TS_NODE_TRANSPILE_ONLY=true hardhat compile",
     "coverage": "cross-env SOLIDITY_COVERAGE=true hardhat coverage --solcoverjs ./.solcover.js --temp artifacts --testfiles \"test/**/*.ts\" && npm run typechain",
     "lint": "npm run lint:sol && npm run lint:ts && npm run prettier:check",
-    "lint:sol": "solhint --max-warnings 0 \"contracts/**/*.sol\"",
-    "lint:ts": "eslint .",
+    "lint:sol": "solhint --disc --noPoster --max-warnings 0 \"contracts/**/*.sol\"",
+    "lint:ts": "tsc --noEmit",
     "postcompile": "npm run typechain",
-    "prettier:check": "prettier --check \"**/*.{js,json,md,sol,ts,yml}\"",
-    "prettier:write": "prettier --write \"**/*.{js,json,md,sol,ts,yml}\"",
+    "prettier:check": "prettier --plugin prettier-plugin-solidity --check \"contracts/**/*.sol\" \"scripts/**/*.ts\" \"test/**/*.ts\" \"hardhat.config.ts\"",
+    "prettier:write": "prettier --plugin prettier-plugin-solidity --write \"contracts/**/*.sol\" \"scripts/**/*.ts\" \"test/**/*.ts\" \"hardhat.config.ts\"",
     "test": "hardhat test",
     "test:sepolia": "hardhat test --network sepolia",
     "build:ts": "tsc --project tsconfig.json",
     "typechain": "cross-env TS_NODE_TRANSPILE_ONLY=true hardhat typechain",
     "chain": "hardhat node --network hardhat --no-deploy",
-    "deploy:localhost": "hardhat deploy --network localhost",
-    "deploy:sepolia": "hardhat deploy --network sepolia",
-    "verify:sepolia": "hardhat verify --network sepolia"
+    "deploy:localhost": "hardhat run scripts/deploy.ts --network localhost",
+    "deploy:sepolia": "hardhat run scripts/deploy.ts --network sepolia",
+    "verify:sepolia": "hardhat verify --network sepolia",
+    "check:deployment": "hardhat run scripts/check-deployment.ts --network sepolia"
   },
   "overrides": {
     "ws@>=7.0.0 <7.5.10": ">=7.5.10",
@@ -101,6 +102,10 @@
     "axios@>=1.0.0 <1.8.2": ">=1.8.2",
     "axios@<0.29.1": ">=0.29.1",
     "cookie@<0.7.0": ">=0.7.0",
-    "minimatch": "^3.1.2"
+    "minimatch": "^3.1.2",
+    "ws@>=8.0.0 <8.23.2": "8.23.2",
+    "tmp@<=0.2.5": "0.2.7",
+    "serialize-javascript@<=7.1.2": "7.1.5",
+    "bn.js@<4.12.3": "4.12.5"
   }
 }

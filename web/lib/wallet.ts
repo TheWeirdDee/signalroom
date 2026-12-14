@@ -1,5 +1,5 @@
 "use client";
-import { createWalletClient, custom, http, type Hex } from "viem";
+import { createWalletClient, custom, http, parseEther, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { sepolia } from "viem/chains";
 import { RPC_URL, CHAIN_ID } from "./config";
@@ -9,7 +9,7 @@ export type WalletKind = "demo" | "injected";
 export type Wallet = { kind: WalletKind; address: Hex; client: Writer; label: string };
 
 // Demo wallets are throwaway Sepolia keys kept in sessionStorage (this tab only, cleared when it closes).
-// They are not game secrets: the game's secrets live only as ciphertexts onchain.
+// These keys authorize private reads. Never share them or fund them with real assets.
 const key = (slot: string) => `signalroom.demo.${slot}`;
 
 export function demoWallet(slot: string, create = true): Wallet | null {
@@ -36,11 +36,23 @@ export async function balanceOf(a: Hex) {
 /** Asks the site's drip to send this demo wallet a little Sepolia test ETH for gas. */
 export async function fundDemoWallet(w: Wallet, onStatus?: (s: string) => void): Promise<void> {
   const have = await balanceOf(w.address);
-  if (have > 0n) return;
+  const gasPrice = await publicClient.getGasPrice();
+  const needed = gasPrice * 24_000_000n > parseEther("0.002") ? gasPrice * 24_000_000n : parseEther("0.002");
+  if (have >= needed) return;
+  if (have > 0n || await publicClient.getTransactionCount({ address: w.address }) > 0) throw new Error(`This demo wallet needs more Sepolia test ETH for another match. Send test ETH to ${w.address}, or start with a fresh demo wallet.`);
   onStatus?.("Requesting test ETH for gas");
-  const res = await fetch("/api/drip", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address: w.address }) });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error ?? `The drip refused (${res.status}).`);
+  let body: { tx?: Hex; error?: string; retryAfter?: number } = {};
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch("/api/drip", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address: w.address }), signal: AbortSignal.timeout(170_000) });
+    body = await res.json().catch(() => ({}));
+    if (res.ok) break;
+    if (res.status === 429 && body.retryAfter && attempt < 19) {
+      onStatus?.("Another wallet is being funded; yours is queued for a retry");
+      await new Promise(resolve => setTimeout(resolve, Math.min(5, body.retryAfter!) * 1000));
+      continue;
+    }
+    throw new Error(body.error ?? `The drip refused (${res.status}).`);
+  }
   onStatus?.("Waiting for the gas money to arrive onchain");
   if (body.tx) await publicClient.waitForTransactionReceipt({ hash: body.tx as Hex, timeout: 180_000 });
   // belt and braces: the balance must be there before the first transaction is signed
@@ -54,12 +66,14 @@ declare global {
 
 export const hasInjected = () => typeof window !== "undefined" && !!window.ethereum;
 
-export async function connectInjected(): Promise<Wallet> {
+export async function connectInjected(interactive = true): Promise<Wallet> {
   const eth = window.ethereum;
   if (!eth) throw new Error("No browser wallet found. Use a demo wallet instead, or open this page in a wallet app's browser.");
-  const [addr] = (await eth.request({ method: "eth_requestAccounts" })) as Hex[];
+  const [addr] = (await eth.request({ method: interactive ? "eth_requestAccounts" : "eth_accounts" })) as Hex[];
+  if (!addr) throw new Error("Connect your wallet to resume this room.");
   const chainId = parseInt(await eth.request({ method: "eth_chainId" }), 16);
   if (chainId !== CHAIN_ID) {
+    if (!interactive) throw new Error("Switch your wallet to Sepolia, then reconnect.");
     try {
       await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0xaa36a7" }] });
     } catch (e: any) {
@@ -76,3 +90,13 @@ export async function connectInjected(): Promise<Wallet> {
 }
 
 export const short = (a?: string) => (a ? `${a.slice(0, 6)}…${a.slice(-4)}` : "");
+
+export function rememberWallet(wallet: Wallet) {
+  sessionStorage.setItem("signalroom.wallet", wallet.kind);
+  sessionStorage.setItem("signalroom.wallet.address", wallet.address.toLowerCase());
+}
+export async function restoreWallet(): Promise<Wallet | null> {
+  const kind = sessionStorage.getItem("signalroom.wallet");
+  if (kind === "injected") return connectInjected(false).catch(() => null);
+  return demoWallet("me", false);
+}

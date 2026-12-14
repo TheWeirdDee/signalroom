@@ -28,7 +28,15 @@ contract Probe is ZamaEthereumConfig {
         FHE.allowThis(v);
         FHE.allow(v, msg.sender);
         id = _draws.length;
-        _draws.push(Draw({owner: msg.sender, value: v, published: false, verified: false, clear: 0}));
+        _draws.push(
+            Draw({
+                owner: msg.sender,
+                value: v,
+                published: false,
+                verified: false,
+                clear: 0
+            })
+        );
         emit Drawn(id, msg.sender, FHE.toBytes32(v));
     }
 
@@ -59,7 +67,13 @@ contract Probe is ZamaEthereumConfig {
         return FHE.toBytes32(_draws[id].value);
     }
 
-    function info(uint256 id) external view returns (address owner, bool published, bool verified, uint8 clear) {
+    function info(
+        uint256 id
+    )
+        external
+        view
+        returns (address owner, bool published, bool verified, uint8 clear)
+    {
         Draw storage d = _draws[id];
         return (d.owner, d.published, d.verified, d.clear);
     }
@@ -79,7 +93,11 @@ contract Probe is ZamaEthereumConfig {
     }
 
     /// @notice Anyone relays the KMS-signed cleartext; the contract verifies it.
-    function verify(uint256 id, bytes calldata cleartexts, bytes calldata proof) external {
+    function verify(
+        uint256 id,
+        bytes calldata cleartexts,
+        bytes calldata proof
+    ) external {
         Draw storage d = _draws[id];
         require(d.published, "not published");
         require(!d.verified, "verified");

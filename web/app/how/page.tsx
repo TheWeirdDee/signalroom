@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TrainingRound } from "@/components/TrainingRound";
 import { CONTRACT, addrUrl, REPO_URL } from "@/lib/config";
 
 export const metadata = { title: "How Signal Room works" };
@@ -8,6 +9,7 @@ export default function How() {
     <div className="narrow prose">
       <Link className="back" href="/">← Signal Room</Link>
       <h1>How it works</h1>
+      <TrainingRound />
       <h2>The rules</h2>
       <ol>
         <li>A match is three challenges. Each challenge deals fresh secret signals.</li>
@@ -18,21 +20,22 @@ export default function How() {
         <li>2 points for a first-try connection, 1 for a second-try one, 0 otherwise. Rating out of 6.</li>
         <li>When a challenge ends, its signals and choices are opened with a proof so anyone can check the score.</li>
       </ol>
-      <p><strong>Ghost</strong> is an onchain bot for solo play, always shown as a bot. It is dealt signals like anyone and nobody can read them. Its public rule: pick the lowest-numbered frequency active for both, and say truthfully which half it is in.</p>
+      <p><strong>Ghost</strong> is an onchain training bot for solo play, always shown as a bot. It is dealt signals like anyone and nobody can read them. Its public rule: pick the lowest-numbered frequency active for both, and say truthfully which half it is in.</p>
 
+      <p>Ghost is a training mode: try each of the two columns in its clue?s half to guarantee a connection within two attempts. Your row clue does not change Ghost?s fixed choice. Human pairs can develop stronger shared strategies too; scores are cooperative achievements, not proof against collusion.</p>
       <h2>Who can read what</h2>
       <table>
         <thead><tr><th>Value</th><th>Who can read it</th><th>When it becomes public</th></tr></thead>
         <tbody>
           <tr><td>Operator A&apos;s four signals</td><td>Operator A&apos;s wallet only</td><td>When the challenge ends</td></tr>
           <tr><td>Operator B&apos;s four signals</td><td>Operator B&apos;s wallet only (nobody for Ghost)</td><td>When the challenge ends</td></tr>
-          <tr><td>The shared column</td><td>Nobody (computed under encryption)</td><td>Implied by both sets when the challenge ends</td></tr>
+          <tr><td>The shared column</td><td>Not directly disclosed; inference is possible</td><td>Implied by both sets when the challenge ends</td></tr>
           <tr><td>Each locked choice</td><td>The player who made it</td><td>When the challenge ends</td></tr>
           <tr><td>Connected or not</td><td>Everyone, with a KMS proof</td><td>Right after both lock</td></tr>
           <tr><td>Clues, wallets, timing, phase</td><td>Everyone</td><td>Immediately</td></tr>
         </tbody>
       </table>
-      <p>Without encryption the game breaks: if both signal sets were public, either player could compute the shared frequency and there would be no puzzle. Here the contract deals the signals itself with encrypted randomness, so there is no human dealer and nobody, including the deployer, sees them.</p>
+      <p>Without encryption the game breaks: if both signal sets were public, either player could compute the shared frequency and there would be no puzzle. Here the contract deals the signals itself with encrypted randomness, so there is no human dealer and the deployer has no special read permission. Each player can read their own hand.</p>
 
       <h2>Trust assumptions</h2>
       <ul>

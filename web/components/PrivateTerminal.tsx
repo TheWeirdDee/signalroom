@@ -31,15 +31,22 @@ export function PrivateTerminal({ wallet, maskHandle, operator, selectable, sele
   const [status, setStatus] = useState<"idle" | "reading" | "error">("idle");
   const [err, setErr] = useState<string>();
   const [readMs, setReadMs] = useState<number>();
-  const visible = (open || holding) && mask !== undefined;
+  const decryptedIdentity = useRef("");
   const handleRef = useRef(maskHandle);
   const readingRef = useRef(false);
+  const generation = useRef(0);
+  const identity = `${wallet.address.toLowerCase()}-${maskHandle}`;
+  const currentIdentity = useRef(identity); currentIdentity.current = identity;
+  const visible = (open || holding) && mask !== undefined && decryptedIdentity.current === identity;
   const cb = useRef({ onMask, onSelect });
   cb.current = { onMask, onSelect };
 
   const wipe = useCallback(() => {
+    generation.current++; readingRef.current = false; setStatus("idle");
     setMask(undefined); setOpen(false); setHolding(false); cb.current.onMask?.(undefined);
   }, []);
+
+  useEffect(() => () => { generation.current++; }, []);
 
   // new challenge, other wallet, hand-off, or tab hidden => wipe the decrypted view
   useEffect(() => { if (handleRef.current !== maskHandle) { handleRef.current = maskHandle; wipe(); cb.current.onSelect(null); } }, [maskHandle, wipe]);
@@ -56,17 +63,21 @@ export function PrivateTerminal({ wallet, maskHandle, operator, selectable, sele
   const ensure = useCallback(async () => {
     if (mask !== undefined || status === "reading") return;
     setStatus("reading"); setErr(undefined); readingRef.current = true;
+    const request = generation.current;
+    const valid = () => generation.current === request && currentIdentity.current === identity;
     const t0 = performance.now();
     try {
       const v = await readPrivate(wallet, [maskHandle]);
+      if (!valid()) return;
+      decryptedIdentity.current = identity;
       const m = v[maskHandle];
       setMask(m); cb.current.onMask?.(m); setStatus("idle"); setReadMs(Math.round(performance.now() - t0));
     } catch (e) {
-      setStatus("error"); setErr(explainError(e));
+      if (valid()) { setStatus("error"); setErr(explainError(e)); }
     } finally {
-      readingRef.current = false;
+      if (valid()) readingRef.current = false;
     }
-  }, [mask, status, wallet, maskHandle]);
+  }, [mask, status, wallet, maskHandle, identity]);
 
   const startHold = () => { setHolding(true); ensure(); };
   const endHold = () => setHolding(false);

@@ -1,0 +1,22 @@
+{
+  "extends": "solhint:recommended",
+  "rules": {
+    "compiler-version": [
+      "error",
+      "^0.8.24"
+    ],
+    "func-name-mixedcase": "off",
+    "var-name-mixedcase": "off",
+    "gas-custom-errors": "off",
+    "gas-strict-inequalities": "off",
+    "gas-small-strings": "off",
+    "gas-struct-packing": "off",
+    "gas-increment-by-one": "off",
+    "use-natspec": "off",
+    "gas-indexed-events": "off",
+    "function-max-lines": [
+      "warn",
+      65
+    ]
+  }
+}

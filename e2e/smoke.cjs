@@ -20,7 +20,7 @@ const base = process.env.BASE_URL ?? "http://localhost:3000";
       await page.goto(base + "/how");
       await page.getByRole("button", { name: "Send “lower row”" }).click();
       await page.getByRole("button", { name: "Send “left half”" }).click();
-      await page.getByRole("button", { name: /Column 2, lower: active for you/ }).click();
+      await page.getByRole("button", { name: /Column 2, lower: active for Player A/ }).click();
       await page.getByText("Connected: 2 points.", { exact: true }).waitFor();
       const overflow = await page.evaluate(() => [...document.querySelectorAll("body *")].filter(e => e.getBoundingClientRect().right > innerWidth + 1).map(e => ({ tag: e.tagName, class: e.className, right: e.getBoundingClientRect().right })).slice(0, 12));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `mobile content must not overflow horizontally: ${JSON.stringify(overflow)}`);

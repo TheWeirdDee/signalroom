@@ -14,5 +14,5 @@ it("discards a private read that completes after a device handoff", async () => 
   await act(async () => finish({ "0x11": 10 }));
   expect(onMask.mock.calls.some(([value]) => value === 10)).toBe(false);
   expect(view.container.querySelector(".is-closed")).toBeTruthy();
-  expect(screen.queryByRole("button", { name: /active for you/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /active for Player A/ })).toBeNull();
 });

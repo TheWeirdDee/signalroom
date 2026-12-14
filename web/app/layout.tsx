@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Figtree, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Reveal } from "@/components/Reveal";
-import { DISCLAIMER, REPO_URL, CONTRACT, addrUrl } from "@/lib/config";
+import { REPO_URL, CONTRACT, addrUrl } from "@/lib/config";
 
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-sans", weight: "variable" });
 const plex = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-mono", weight: ["400", "500", "600", "700"] });
@@ -62,7 +62,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <a href={REPO_URL} target="_blank" rel="noreferrer">Source</a> · <Link href="/how">Who can read what</Link> ·{" "}
             <a href={`${REPO_URL}/blob/main/LICENSE`} target="_blank" rel="noreferrer">MIT license</a>
           </p>
-          <p className="disclaimer">{DISCLAIMER}</p>
         </footer>
       </body>
     </html>

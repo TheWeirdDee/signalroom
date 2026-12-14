@@ -1,21 +1,44 @@
 "use client";
 import { useEffect, useState } from "react";
 
-const STEPS = ["Deal the secret signals", "Exchange one clue each", "Lock a frequency in secret", "Check the connection", "Reveal the transcript with a proof"];
-const A = [0, 1, 0, 1]; // row bit per column: 0 = upper, 1 = lower
+const COLS = [0, 1, 2, 3];
+const ROWS = ["UPPER", "LOWER"] as const;
+const A = [0, 1, 0, 1]; // row per column: 0 = upper, 1 = lower
 const B = [1, 1, 1, 0];
-const SHARED_COL = 1; // the only column where A and B agree
+const SHARED = 1; // the only column where A and B agree (both lower)
+const LABEL = (col: number, row: number) => `${col + 1}${ROWS[row][0]}`;
 
-function Half({ mask, label, connected }: { mask: number[]; label: string; connected: boolean }) {
+const STAGES = [
+  { text: "The contract deals two secret hands — four frequencies each.", caption: "Nobody, not even us, can read them." },
+  { text: "You see only your own four. They see only theirs.", caption: "Each wallet can decrypt just its own signals." },
+  { text: "In exactly one column, you match. That's the connection.", caption: "Every other column is opposite." },
+  { text: "One clue each narrows it down: a row, then a half.", caption: "“Lower row” + “left half” → column 2." },
+  { text: "You both lock the frequency you share.", caption: "Encrypted on your device before it is sent." },
+  { text: "Connected — and anyone can verify it onchain.", caption: "Decrypted with a proof, never by a browser." },
+];
+
+function OpGrid({ label, mask, visible, stage }: { label: string; mask: number[]; visible: boolean; stage: number }) {
+  const shared = stage >= 2;
+  const picked = stage >= 4;
+  const connected = stage >= 5;
   return (
-    <div className="half">
-      <span className="who">{label}</span>
-      {[0, 1].map((row) => (
-        <div className="freqrow" key={row}>
-          {mask.map((bit, col) => {
-            const active = bit === row;
-            const both = connected && active && col === SHARED_COL;
-            return <span key={col} className={`cell ${both ? "both" : active ? "lit" : ""}`}>{col + 1}</span>;
+    <div className="demo-op">
+      <span className="demo-op-label">{label}</span>
+      {ROWS.map((rowName, row) => (
+        <div className="demo-row" key={rowName}>
+          <span className="demo-row-label">{rowName}</span>
+          {COLS.map((col) => {
+            const active = mask[col] === row;
+            const isShared = active && shared && col === SHARED;
+            const isPicked = active && picked && col === SHARED;
+            const isConn = active && connected && col === SHARED;
+            const cls = isConn ? "both" : isPicked || isShared ? "picked" : active && visible ? "lit" : "";
+            return (
+              <span key={col} className={`demo-cell ${cls}`}>
+                <b>{LABEL(col, row)}</b>
+                {isConn ? <small>CONNECT</small> : active && visible ? <small>ON</small> : ""}
+              </span>
+            );
           })}
         </div>
       ))}
@@ -24,59 +47,29 @@ function Half({ mask, label, connected }: { mask: number[]; label: string; conne
 }
 
 export function ConsoleDemo() {
-  const [phase, setPhase] = useState(0);
+  const [stage, setStage] = useState(0);
   useEffect(() => {
-    const t = setInterval(() => setPhase((p) => (p >= STEPS.length ? 0 : p + 1)), 1250);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setStage(5); return; }
+    const t = setInterval(() => setStage((s) => (s + 1) % STAGES.length), 3000);
     return () => clearInterval(t);
   }, []);
-  const connected = phase >= 4;
 
   return (
-    <div className="conwin" aria-hidden>
-      <aside className="con-rail">
-        <div className="con-lights"><i /><i /><i /></div>
-        <div className="rl">Signal Room</div>
-        <div className="row is-on"><span>New round</span></div>
-        <div className="row"><span>Pass and play</span></div>
-        <div className="row"><span>Play the Ghost</span></div>
-        <div className="rl" style={{ marginTop: 8 }}>Room #42</div>
-        <div className="row is-on"><span>Operator A</span><span className="spin" /></div>
-        <div className="row"><span>Operator B</span></div>
-      </aside>
-
-      <div className="con-main">
-        <div className="con-bar"><b>Example room</b> · Challenge 1 of 3 <span className="pill">illustration</span></div>
-        <div className="con-body">
-          <div className="consignal">
-            <Half mask={A} label="Operator A sees" connected={connected} />
-            <Half mask={B} label="Operator B sees" connected={connected} />
-          </div>
-          <div className="con-log">
-            {STEPS.map((s, i) => (
-              <div key={i} className={`step ${i < phase ? "done" : ""}`}>
-                <span className="ico">
-                  {i === phase && <span className="ring" />}
-                  <span className="check">✓</span>
-                </span>
-                <span className="lbl">{s}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+    <div className="demo">
+      <div className="demo-ops">
+        <OpGrid label="Operator A · your screen" mask={A} visible={stage >= 1} stage={stage} />
+        <OpGrid label="Operator B · their screen" mask={B} visible={stage >= 2} stage={stage} />
       </div>
-
-      <div className="con-panel">
-        <div className="con-bar"><b>Transcript</b> <span className="pill">public</span></div>
-        <pre className="transcript">
-          {`room #42 · sepolia
-challenge 1 of 3
-signal A  0b1010
-signal B  0b0101
-choice A  3
-choice B  3
-result    ${connected ? "connected" : "checking…"}
-points    ${connected ? "2" : "—"}`}
-        </pre>
+      {stage >= 3 && (
+        <div className="demo-clues">
+          <span className="demo-clue">A says <b>lower row</b></span>
+          <span className="demo-clue">B says <b>left half</b></span>
+        </div>
+      )}
+      <p className="demo-caption" aria-live="polite">{STAGES[stage].text}</p>
+      <p className="demo-sub">{STAGES[stage].caption}</p>
+      <div className="demo-dots" aria-hidden>
+        {STAGES.map((_, i) => <span key={i} className={i === stage ? "on" : ""} />)}
       </div>
     </div>
   );

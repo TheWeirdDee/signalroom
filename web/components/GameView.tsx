@@ -219,7 +219,7 @@ export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; s
             {myTurn ? (
               <>
                 <h2>Choose the frequency you both hold</h2>
-                <p className="muted">Pick one of your lit frequencies. It is encrypted on this device; nobody sees it until the challenge ends.</p>
+                <p className="muted">Open your terminal to see your four lit frequencies — one in each column. Exactly one column matches your partner&apos;s, and the clues above tell you where to look. Pick that one; your choice is encrypted before it leaves this device.</p>
                 <button className="btn primary big" disabled={busy || selected[mySeat!] === null}
                   onClick={async () => {
                     const f = selected[mySeat!]!;

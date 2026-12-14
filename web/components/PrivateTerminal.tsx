@@ -103,7 +103,7 @@ export function PrivateTerminal({ wallet, maskHandle, operator, selectable, sele
             ) : status === "error" ? (
               <p className="error">Could not open your signals: {err} <br /><button className="btn small" onClick={() => { setStatus("idle"); ensure(); }}>Try again</button></p>
             ) : (
-              <p>Covered. Make sure nobody else can see your screen.</p>
+              <p>Your four signals are hidden here. <strong>Hold to view</strong> (or <strong>Open terminal</strong>) to see which frequencies are lit for you.</p>
             )}
           </div>
         )}

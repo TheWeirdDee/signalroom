@@ -94,7 +94,7 @@ main { padding: 0; min-height: 72vh; }
 
 .hero { position: relative; isolation: isolate; overflow: hidden; }
 .hero-top {
-  padding: clamp(88px, 13vh, 130px) var(--gutter) clamp(72px, 9vw, 110px);
+  padding: clamp(88px, 13vh, 130px) var(--gutter) clamp(160px, 18vw, 210px);
   color: #fff6ef;
   background: var(--deep);
   position: relative;

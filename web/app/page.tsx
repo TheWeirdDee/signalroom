@@ -36,27 +36,12 @@ export default function Home() {
               <Link className="btn btn-ghost" href="/pass">Pass and play</Link>
               <Link className="btn btn-ghost" href="/new?mode=ghost">Play the Ghost</Link>
             </div>
-            <p className="hero-fine">No crypto wallet needed. The page makes a demo wallet on Sepolia and covers its gas. Never played before? Watch the round below.</p>
+            <p className="hero-fine">Use your own Sepolia wallet, or a funded demo wallet when demo funding is available. New here? Try the worked example under How it works.</p>
           </div>
         </div>
-      </section>
-
-      <section className="section" aria-labelledby="live-h" style={{ paddingTop: 40 }}>
-        <div className="wrap-wide">
-          <div className="console">
-            <div className="console-top">
-              <div>
-                <p className="kicker" data-enter>Watch a round, from the inside</p>
-                <h2 className="h2" id="live-h" data-enter style={{ "--enter-i": 1 } as any}>Two secret hands. One shared column. One connection.</h2>
-                <p data-enter style={{ "--enter-i": 2 } as any}>This replay plays itself. Watch the contract deal two secret hands, the clues narrow it down, and both operators land on the same frequency.</p>
-              </div>
-            </div>
-            <div className="con-stage" data-enter="scale" style={{ "--enter-i": 0 } as any}>
-              <div className="con-glow" aria-hidden />
-              <div className="con-lift">
-                <ConsoleDemo />
-              </div>
-            </div>
+        <div className="work">
+          <div className="work-frame">
+            <ConsoleDemo />
           </div>
         </div>
       </section>
@@ -112,6 +97,29 @@ export default function Home() {
                 <li><span className="mark">✓</span> Clues, wallets, timing <span className="tag">by design</span></li>
                 <li><span className="mark">✓</span> The finished transcript <span className="tag">after the challenge</span></li>
               </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="live-h">
+        <div className="wrap-wide">
+          <div className="console">
+            <div className="console-top">
+              <div>
+                <p className="kicker" data-enter>An illustrated round</p>
+                <h2 className="h2" id="live-h" data-enter style={{ "--enter-i": 1 } as any}>Deal, clue, lock, verified.</h2>
+                <p data-enter style={{ "--enter-i": 2 } as any}>Every action is a real Sepolia transaction. Every result is decrypted by the Zama network and checked onchain — not computed in either browser.</p>
+              </div>
+              <div data-enter style={{ "--enter-i": 3 } as any}>
+                <Link className="btn btn-light" href={`/receipt?room=${SAMPLE_ROOM}`}>Inspect a finished round <span className="arrow">→</span></Link>
+              </div>
+            </div>
+            <div className="con-stage" data-enter="scale" style={{ "--enter-i": 0 } as any}>
+              <div className="con-glow" aria-hidden />
+              <div className="con-lift">
+                <ConsoleDemo />
+              </div>
             </div>
           </div>
         </div>

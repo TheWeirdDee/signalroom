@@ -87,6 +87,10 @@ export function RevealCard({ c, index, ghost }: { c: Challenge; index: number; g
       <header><h3>Challenge {index + 1}</h3><span className={`score s${c.points}`}>{c.points} / 2</span></header>
       <FrequencyGrid mask={c.clearMaskA} otherMask={c.clearMaskB} picks={picks} size="sm" />
       <p className="tiny">
+        {(() => {
+          const shared = [0, 1, 2, 3].find((k) => ((c.clearMaskA >> k) & 1) === ((c.clearMaskB >> k) & 1));
+          return shared === undefined ? "" : `They shared ${freqLong(2 * shared + ((c.clearMaskA >> shared) & 1))}. `;
+        })()}
         Clues: A “{clueText(0, c.clueA)}”, {ghost ? "Ghost" : "B"} “{clueText(1, c.clueB)}”.{" "}
         {Array.from({ length: tries }, (_, t) => `Attempt ${t + 1}: A ${freqLong(c.clearSelA[t])}, ${ghost ? "Ghost" : "B"} ${freqLong(c.clearSelB[t])} → ${c.result[t] === 1 ? "connected" : "missed"}`).join(". ")}.
       </p>

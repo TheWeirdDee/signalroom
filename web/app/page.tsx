@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { RecentMatches } from "@/components/RecentMatches";
 import { ConsoleDemo } from "@/components/ConsoleDemo";
+import { TrainingRound } from "@/components/TrainingRound";
 import { TuneScene } from "@/components/TuneScene";
 import { SAMPLE_ROOM } from "@/lib/config";
 
@@ -32,7 +33,7 @@ export default function Home() {
             </h1>
             <p className="hero-lead">You and a friend each get four secret signals. Trade one clue each, then try to pick the same one — without ever showing your screen.</p>
             <div className="hero-actions">
-              <Link className="btn btn-light" href="/how">Try a practice round <span className="arrow">→</span></Link>
+              <Link className="btn btn-light" href="#practice">Try a practice round <span className="arrow">→</span></Link>
               <Link className="btn btn-signal" href="/new?mode=friend">Play with a friend <span className="arrow">→</span></Link>
               <Link className="btn btn-ghost" href="/new?mode=ghost">Practice with Ghost</Link>
               <Link className="btn btn-ghost" href="/pass">Pass and play</Link>
@@ -44,6 +45,12 @@ export default function Home() {
           <div className="work-frame">
             <ConsoleDemo />
           </div>
+        </div>
+      </section>
+
+      <section className="section" id="practice" style={{ paddingTop: 40 }}>
+        <div className="wrap">
+          <TrainingRound />
         </div>
       </section>
 

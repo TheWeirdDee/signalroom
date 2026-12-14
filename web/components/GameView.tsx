@@ -256,12 +256,13 @@ export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; s
 
         {room.phase === Phase.Finished && (
           <div className="finished">
-            <p className="eyebrow">Synchronization rating</p>
+            <p className="eyebrow">Match complete</p>
             <p className="rating">{room.rating}<span>/6</span></p>
             <div className="row-buttons">
               <Link className="btn primary" href={`/receipt?room=${roomId}`}>See the match receipt</Link>
-              {onRematch && <button className="btn" onClick={onRematch}>Rematch</button>}
+              {onRematch && <button className="btn" onClick={onRematch}>Rematch with this partner</button>}
             </div>
+            {onRematch && <p className="tiny muted">A rematch starts a fresh room with a new invite link — your partner joins the same way as before.</p>}
           </div>
         )}
 

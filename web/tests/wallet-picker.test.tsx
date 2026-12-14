@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ balance: vi.fn(), connect: vi.fn(), demo: vi.fn(), fund: vi.fn(), forget: vi.fn(), remember: vi.fn() }));
 vi.mock("@/lib/wallet", () => ({ balanceOf: mocks.balance, connectInjected: mocks.connect, demoWallet: mocks.demo, fundDemoWallet: mocks.fund, forgetDemoWallet: mocks.forget, rememberWallet: mocks.remember, hasInjected: () => true, short: (a: string) => a }));
@@ -7,7 +7,7 @@ const address = "0x0000000000000000000000000000000000000001";
 afterEach(() => vi.unstubAllGlobals());
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ json: async () => ({ available: true }) }));
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ available: true }) }));
   mocks.demo.mockReturnValue(null);
   mocks.connect.mockResolvedValue({ address, kind: "injected", label: "your wallet" });
   mocks.balance.mockResolvedValue(0n);
@@ -43,9 +43,31 @@ it("resumes an existing demo seat without depending on new-wallet funding", asyn
   const ready = vi.fn();
   const wallet = { address, kind: "demo", label: "demo wallet" };
   mocks.demo.mockReturnValue(wallet);
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ json: async () => ({ available: false }) }));
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ available: false }) }));
   render(<WalletPicker slot="me" onReady={ready} existingPlayers={[address]} />);
   fireEvent.click(await screen.findByRole("button", { name: /Resume with this tab/ }));
   await waitFor(() => expect(ready).toHaveBeenCalledWith(wallet));
   expect(mocks.fund).not.toHaveBeenCalled();
+});
+it("lets players stop waiting and ignores a wallet response arriving later", async () => {
+  let finish!: (wallet: any) => void;
+  mocks.connect.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  mocks.balance.mockResolvedValue(1n);
+  const ready = vi.fn();
+  render(<WalletPicker slot="me" onReady={ready} />);
+  fireEvent.click(await screen.findByRole("button", { name: /Use my own wallet/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Stop waiting" }));
+  expect((screen.getByRole("button", { name: /Use my own wallet/ }) as HTMLButtonElement).disabled).toBe(false);
+  await act(async () => finish({ address, kind: "injected" }));
+  expect(ready).not.toHaveBeenCalled();
+  expect(mocks.remember).not.toHaveBeenCalled();
+});
+it("rechecks failed demo availability without reloading the page", async () => {
+  const fetcher = vi.fn().mockRejectedValueOnce(new Error("Network unavailable")).mockResolvedValue({ ok: true, json: async () => ({ available: true }) });
+  vi.stubGlobal("fetch", fetcher);
+  render(<WalletPicker slot="me" onReady={vi.fn()} />);
+  await screen.findByText(/Couldn’t reach demo funding/);
+  fireEvent.click(screen.getByRole("button", { name: "Check again" }));
+  await waitFor(() => expect((screen.getByRole("button", { name: /with a demo wallet/ }) as HTMLButtonElement).disabled).toBe(false));
+  expect(fetcher).toHaveBeenCalledTimes(2);
 });

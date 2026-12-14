@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const mocked = vi.hoisted(() => ({ getBalance: vi.fn(), getGasPrice: vi.fn(), getTransactionCount: vi.fn(), waitForTransactionReceipt: vi.fn() }));
 vi.mock("@/lib/chain", () => ({ publicClient: mocked }));
-import { demoWallet, rememberWallet, restoreWallet, fundDemoWallet } from "@/lib/wallet";
+import { demoWallet, rememberWallet, restoreWallet, fundDemoWallet, connectInjected, balanceOf } from "@/lib/wallet";
 beforeEach(() => { sessionStorage.clear(); mocked.getGasPrice.mockResolvedValue(1_000_000_000n); });
 it("restores an explicitly selected injected wallet even if an old demo key exists", async () => {
   demoWallet("me");
@@ -18,6 +18,35 @@ it("does not treat a dust balance as enough gas for a match", async () => {
 });
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+it("ends an unanswered wallet request with recovery instructions", async () => {
+  vi.useFakeTimers();
+  window.ethereum = { request: vi.fn(() => new Promise(() => {})) };
+  const result = expect(connectInjected()).rejects.toThrow(/wallet has not responded/);
+  await vi.advanceTimersByTimeAsync(30_000);
+  await result;
+});
+it("explains an already-pending wallet popup", async () => {
+  window.ethereum = { request: vi.fn().mockRejectedValue({ code: -32002 }) };
+  await expect(connectInjected()).rejects.toThrow(/already waiting in your wallet/);
+});
+it("does not request a network switch after a stopped connection responds late", async () => {
+  let finish!: (accounts: string[]) => void;
+  const request = vi.fn(() => new Promise(resolve => { finish = resolve; }));
+  window.ethereum = { request };
+  const controller = new AbortController();
+  const result = expect(connectInjected(true, undefined, controller.signal)).rejects.toThrow();
+  controller.abort();
+  finish(["0x0000000000000000000000000000000000000001"]);
+  await result;
+  expect(request).toHaveBeenCalledTimes(1);
+});
+it("ends an unanswered balance check instead of leaving connection busy", async () => {
+  vi.useFakeTimers();
+  mocked.getBalance.mockImplementationOnce(() => new Promise(() => {}));
+  const result = expect(balanceOf("0x0000000000000000000000000000000000000001")).rejects.toThrow(/Could not check your Sepolia balance/);
+  await vi.advanceTimersByTimeAsync(15_000);
+  await result;
+});
 it("does not report a reverted faucet transfer as funded", async () => {
   mocked.getBalance.mockResolvedValue(0n);
   mocked.getTransactionCount.mockResolvedValue(0);

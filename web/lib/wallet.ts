@@ -30,7 +30,14 @@ export function forgetDemoWallet(slot: string) {
 }
 
 export async function balanceOf(a: Hex) {
-  return publicClient.getBalance({ address: a });
+  return bounded(publicClient.getBalance({ address: a }), 15_000, "Could not check your Sepolia balance. Check your connection and retry.");
+}
+
+async function bounded<T>(operation: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  try {
+    return await Promise.race([operation, new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(message)), ms); })]);
+  } finally { clearTimeout(timer!); }
 }
 
 /** Asks the site's drip to send this demo wallet a little Sepolia test ETH for gas. */
@@ -71,23 +78,37 @@ declare global {
 
 export const hasInjected = () => typeof window !== "undefined" && !!window.ethereum;
 
-export async function connectInjected(interactive = true): Promise<Wallet> {
+export async function connectInjected(interactive = true, onStatus?: (message: string) => void, signal?: AbortSignal): Promise<Wallet> {
   const eth = window.ethereum;
   if (!eth) throw new Error("No browser wallet found. Use a demo wallet instead, or open this page in a wallet app's browser.");
-  const [addr] = (await eth.request({ method: interactive ? "eth_requestAccounts" : "eth_accounts" })) as Hex[];
+  const request = async (method: string, params?: unknown[]) => {
+    try {
+      signal?.throwIfAborted();
+      const result = await bounded(eth.request({ method, ...(params ? { params } : {}) }), interactive ? 30_000 : 5_000,
+        "Your wallet has not responded. Open your wallet extension, unlock it and approve the pending request. If you want to retry, close or reject the old request first.");
+      signal?.throwIfAborted();
+      return result;
+    } catch (e: any) {
+      if (e?.code === -32002) throw new Error("A request is already waiting in your wallet. Open the wallet extension and approve it, or reject it before retrying here.");
+      if (e?.code === 4001) throw new Error("You cancelled the wallet request. Connect again when you’re ready.");
+      throw e;
+    }
+  };
+  onStatus?.("Open your wallet extension, unlock it and approve the connection");
+  const [addr] = (await request(interactive ? "eth_requestAccounts" : "eth_accounts")) as Hex[];
   if (!addr) throw new Error("Connect your wallet to resume this room.");
-  const chainId = parseInt(await eth.request({ method: "eth_chainId" }), 16);
+  onStatus?.("Checking your wallet’s network");
+  const chainId = parseInt(await request("eth_chainId"), 16);
   if (chainId !== CHAIN_ID) {
     if (!interactive) throw new Error("Switch your wallet to Sepolia, then reconnect.");
     try {
-      await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0xaa36a7" }] });
+      onStatus?.("Approve the switch to Sepolia in your wallet");
+      await request("wallet_switchEthereumChain", [{ chainId: "0xaa36a7" }]);
     } catch (e: any) {
       if (e?.code === 4902) {
-        await eth.request({
-          method: "wallet_addEthereumChain",
-          params: [{ chainId: "0xaa36a7", chainName: "Sepolia", nativeCurrency: { name: "Sepolia ETH", symbol: "ETH", decimals: 18 }, rpcUrls: [RPC_URL], blockExplorerUrls: ["https://sepolia.etherscan.io"] }],
-        });
-      } else throw new Error("Please switch your wallet to the Sepolia test network.");
+        onStatus?.("Approve adding Sepolia in your wallet");
+        await request("wallet_addEthereumChain", [{ chainId: "0xaa36a7", chainName: "Sepolia", nativeCurrency: { name: "Sepolia ETH", symbol: "ETH", decimals: 18 }, rpcUrls: [RPC_URL], blockExplorerUrls: ["https://sepolia.etherscan.io"] }]);
+      } else throw e;
     }
   }
   const client = createWalletClient({ account: addr, chain: sepolia, transport: custom(eth) }) as unknown as Writer;

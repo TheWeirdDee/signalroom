@@ -53,9 +53,14 @@ const base = process.env.BASE_URL ?? "http://localhost:3000";
       assert(await page.getByRole("button", { name: "Reconnect / check balance" }).isEnabled());
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "funding recovery must fit the screen");
       await page.screenshot({ path: `../screenshots/regression/funding-${width}.png`, fullPage: true });
+      await page.evaluate(() => { window.ethereum.request = () => new Promise(() => {}); });
+      await page.getByRole("button", { name: "Reconnect / check balance" }).click();
+      await page.getByRole("button", { name: "Stop waiting" }).click();
+      await page.getByText(/Stopped waiting/).waitFor();
+      assert(await page.getByRole("button", { name: /Use my own wallet/ }).isEnabled(), "an unanswered wallet must not trap the player");
       assert.deepEqual(errors, [], "pages must not throw browser errors");
       await context.close();
-      console.log(`PASS: ${width}px onboarding, funding fallback, zero-balance recovery, practice interaction, and browser errors`);
+      console.log(`PASS: ${width}px onboarding, funding fallback, zero-balance recovery, wallet cancellation, practice interaction, and browser errors`);
     }
     const navigation = await browser.newPage({ reducedMotion: "no-preference" });
     await navigation.goto(base + "/how");

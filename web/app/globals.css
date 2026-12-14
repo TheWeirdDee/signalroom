@@ -534,7 +534,7 @@ main { padding: 0; min-height: 72vh; }
 .docs-list li strong { color: var(--ink); }
 .docs-code { background: var(--deep); color: #e8dfce; border-radius: 12px; padding: 18px 20px; font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; overflow-x: auto; }
 .docs-code code { font-family: var(--mono); white-space: pre; }
-.docs-callout { background: #fff6e6; border: 1px solid #e7b16a66; border-left: 4px solid var(--signal); border-radius: 12px; padding: 14px 18px; margin: 18px 0; color: var(--ink); }
+.docs-callout { background: #fff6e6; border: 1px solid #e7b16a66; border-radius: 12px; padding: 14px 18px; margin: 18px 0; color: var(--ink); }
 .docs-callout strong { display: block; margin-bottom: 4px; }
 .docs-table { overflow-x: auto; border: 1px solid var(--hair); border-radius: 12px; }
 .docs-table table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }

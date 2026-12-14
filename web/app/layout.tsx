@@ -59,7 +59,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <p className="foot-meta">
             A listening post on the Sepolia test network, built on Zama FHE. Contract{" "}
             <a href={addrUrl(CONTRACT)} target="_blank" rel="noreferrer">{CONTRACT.slice(0, 10)}…</a> ·{" "}
-            <a href={REPO_URL} target="_blank" rel="noreferrer">Source</a> · <Link href="/how">Who can read what</Link>
+            <a href={REPO_URL} target="_blank" rel="noreferrer">Source</a> · <Link href="/how">Who can read what</Link> ·{" "}
+            <a href={`${REPO_URL}/blob/main/LICENSE`} target="_blank" rel="noreferrer">MIT license</a>
           </p>
           <p className="disclaimer">{DISCLAIMER}</p>
         </footer>

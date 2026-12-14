@@ -311,3 +311,7 @@ evidence/   real Sepolia gate log, live round transcript, checker output
 internal/   source brief (gitignored)
 screenshots/ phone and desktop screens (gitignored)
 ```
+
+## License
+
+[MIT](LICENSE)

@@ -313,3 +313,7 @@ screenshots/ phone and desktop screens (gitignored)
 ## License
 
 [MIT](LICENSE)
+
+---
+
+*Signal Room is an independent community project and is not affiliated with, endorsed, or audited by Zama.*

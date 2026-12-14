@@ -1,5 +1,6 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { readRoom, explainError, type Room } from "@/lib/chain";
 import { simpleTx, type Step } from "@/lib/actions";
@@ -9,6 +10,7 @@ import { connectInjected, restoreWallet, short, type Wallet } from "@/lib/wallet
 import { GameView } from "@/components/GameView";
 import { WalletPicker } from "@/components/WalletPicker";
 import { Back, Notice, StepList } from "@/components/ui";
+import { GasHelp, needsGas } from "@/components/GasHelp";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
 
@@ -21,6 +23,7 @@ function Play() {
   const [restored, setRestored] = useState(false);
   const [room, setRoom] = useState<Room>();
   const [err, setErr] = useState<string>();
+  const [readErr, setReadErr] = useState<string>();
   const [steps, setSteps] = useState<Step[]>([]);
   const [busy, setBusy] = useState(false);
 
@@ -31,7 +34,20 @@ function Play() {
       setRestored(true);
     })();
   }, []);
-  useEffect(() => { if (id !== null) readRoom(id).then(r => { setRoom(r); setErr(undefined); }).catch((e) => setErr(explainError(e))); }, [id, steps]);
+  useEffect(() => {
+    if (id === null) return;
+    let active = true, reading = false;
+    const update = async () => {
+      if (reading) return;
+      reading = true;
+      try { const next = await readRoom(id); if (active) { setRoom(next); setReadErr(undefined); } }
+      catch (e) { if (active) setReadErr(explainError(e)); }
+      finally { reading = false; }
+    };
+    update();
+    const timer = setInterval(update, 3500);
+    return () => { active = false; clearInterval(timer); };
+  }, [id, steps]);
 
   useEffect(() => {
     const eth = window.ethereum;
@@ -41,8 +57,8 @@ function Play() {
   }, [wallet?.kind]);
 
   if (id === null) return <div className="narrow"><Back /><Notice kind="error">This link has no room number. Start a new match from the home page.</Notice></div>;
-  if (err && !room) return <div className="narrow"><Back /><Notice kind="error">{err} <button className="btn" onClick={() => { setErr(undefined); readRoom(id).then(setRoom).catch(e => setErr(explainError(e))); }}>Retry</button></Notice></div>;
-  if (!room || !restored) return <div className="narrow"><p><span className="spinner" /> Reading room #{id.toString()} from Sepolia…</p></div>;
+  if (readErr && !room) return <div className="narrow"><Back /><Notice kind="error">{readErr} <button className="btn" onClick={() => { setReadErr(undefined); readRoom(id).then(setRoom).catch(e => setReadErr(explainError(e))); }}>Retry</button></Notice></div>;
+  if (!room || room.id !== id || !restored) return <div className="narrow"><p><span className="spinner" /> Reading room #{id.toString()} from Sepolia…</p></div>;
   if (room.phase === Phase.None) return <div className="narrow"><Back /><Notice kind="error">Room #{id.toString()} does not exist.</Notice></div>;
 
   const isA = wallet && room.playerA.toLowerCase() === wallet.address.toLowerCase();
@@ -74,7 +90,7 @@ function Play() {
               finally { setBusy(false); }
             }}>Join as Operator B</button>
             <StepList steps={steps} />
-            {err && <Notice kind="error">{err}</Notice>}
+            {err && <Notice kind="error">{err}{needsGas(err) && <GasHelp address={wallet.address} />}</Notice>}
           </div>
         )}
       </div>
@@ -84,8 +100,12 @@ function Play() {
   return (
     <div className="wide">
       {err && <Notice kind="error">{err}</Notice>}
-      {!wallet ? <WalletPicker slot="me" onReady={w => { resetWalletSdks(); setWallet(w); setErr(undefined); }} cta="Connect to this room" /> : <button className="btn small" onClick={() => { resetWalletSdks(); setWallet(null); }}>Change wallet</button>}
-      {!isA && !isB && <Notice>You are watching room #{id.toString()} read-only. {wallet ? `Your ${wallet.label} ${short(wallet.address)} is not a player here.` : ""}</Notice>}
+      {!isA && !isB && <Notice>
+        <strong>You’re watching room #{id.toString()}.</strong>
+        <p>{wallet ? `${short(wallet.address)} is not a player here. ` : ""}To play in this room, reconnect the wallet that joined. A new wallet cannot take an existing player’s seat.</p>
+        <div className="row-buttons"><Link className="btn small" href="/new?mode=friend">Start your own match</Link><Link className="btn small" href={`/receipt?room=${id}`}>View public receipt</Link></div>
+      </Notice>}
+      {![Phase.Finished, Phase.Expired].includes(room.phase) && (!wallet ? <WalletPicker slot="me" onReady={w => { resetWalletSdks(); setWallet(w); setErr(undefined); }} existingPlayers={[room.playerA, room.playerB]} /> : <button className="btn small" onClick={() => { resetWalletSdks(); setWallet(null); }}>Change wallet</button>)}
       <GameView roomId={id} seats={seats} mode={room.ghost ? "ghost" : "remote"} onRematch={isA || isB ? rematch : undefined} />
     </div>
   );

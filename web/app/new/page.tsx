@@ -8,6 +8,7 @@ import { explainError } from "@/lib/chain";
 import type { Wallet } from "@/lib/wallet";
 import { WalletPicker } from "@/components/WalletPicker";
 import { Back, Notice, StepList } from "@/components/ui";
+import { GasHelp, needsGas } from "@/components/GasHelp";
 
 function NewRoom() {
   const mode = useSearchParams().get("mode") === "ghost" ? "ghost" : "friend";
@@ -36,9 +37,9 @@ function NewRoom() {
       <Back />
       <h1>{mode === "ghost" ? "Train with the Ghost" : "Play with a friend"}</h1>
       {mode === "ghost" ? (
-        <p>Ghost is an onchain bot that plays Operator B. Its signals are dealt like anyone&apos;s and nobody can read them. Its rule is public: it picks the lowest-numbered frequency that is active for both of you, and its clue truthfully names that half. You are Operator A. This is a training mode: its half-clue leaves two candidate columns. Your row clue does not change its fixed choice. <a href="/how">Try the worked example first</a>.</p>
+        <p>You are Operator A. Ghost picks the only shared frequency and tells you which half it’s in. Try one of your lit signals in that half; you have two attempts. <a href="/how#practice">Try a practice round first</a>.</p>
       ) : (
-        <p>You will be Operator A. You get a link to send; whoever opens it takes the Operator B seat. Play on a call so you can talk, but never describe your screen.</p>
+        <p>You are Operator A. Send your friend the invite link; the first eligible wallet to join becomes Operator B. Play on a call, but keep your signals secret.</p>
       )}
       <Notice kind="warn">When each challenge ends, its signals and choices become <strong>permanently public</strong> on Sepolia, linked to the wallets that played. Wallets, timing and room membership are visible. Nothing here proves that nobody cheated out loud.</Notice>
 
@@ -47,16 +48,17 @@ function NewRoom() {
       ) : (
         <div className="panel">
           <p>Playing as <strong>{wallet.label}</strong> <code>{wallet.address}</code></p>
+          <button className="btn small" disabled={busy} onClick={() => { setWallet(undefined); setErr(undefined); setSteps([]); }}>Change wallet</button>
           {mode === "friend" && (
-            <label className="field">
+            <details><summary>Invite a specific wallet (optional)</summary><label className="field">
               Partner&apos;s address (optional)
               <input value={partner} onChange={(e) => setPartner(e.target.value)} placeholder="0x… leave empty to let anyone with the link join" spellCheck={false} />
               {badPartner && <span className="error">That is not a valid address, or it is your own.</span>}
-            </label>
+            </label></details>
           )}
           <button className="btn primary big" disabled={busy || badPartner} onClick={create}>{mode === "ghost" ? "Start against Ghost" : "Create the room"}</button>
           <StepList steps={steps} />
-          {err && <Notice kind="error">{err}</Notice>}
+          {err && <Notice kind="error">{err}{needsGas(err) && <GasHelp address={wallet.address} />}</Notice>}
         </div>
       )}
     </div>

@@ -84,7 +84,7 @@ export default function How() {
             <strong>A concrete worked example.</strong> You (Operator A) see <strong>1U, 2L, 3U, 4L</strong> lit. Your partner (B) sees <strong>1L, 2L, 3L, 4U</strong>. Walk down the columns: in column 1 you&apos;re upper and they&apos;re lower (opposite); column 2 you&apos;re both lower (<strong>match</strong>); column 3 upper vs lower (opposite); column 4 lower vs upper (opposite). The shared frequency is <strong>2L</strong>. The clues exist to let you reach exactly this conclusion together, in secret.
           </div>
           <p>You can also talk outside the game on a call — that&apos;s allowed and expected. The clues are the structured part; the contract can&apos;t see what you say out loud.</p>
-          <TrainingRound />
+          <div id="practice"><TrainingRound /></div>
         </section>
 
         <section className="docs-section" id="scoring">

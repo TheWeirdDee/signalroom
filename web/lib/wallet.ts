@@ -54,7 +54,12 @@ export async function fundDemoWallet(w: Wallet, onStatus?: (s: string) => void):
     throw new Error(body.error ?? `The drip refused (${res.status}).`);
   }
   onStatus?.("Waiting for the gas money to arrive onchain");
-  if (body.tx) await publicClient.waitForTransactionReceipt({ hash: body.tx as Hex, timeout: 180_000 });
+  if (body.tx) {
+    const receipt = await publicClient.waitForTransactionReceipt({ hash: body.tx as Hex, timeout: 180_000 }).catch(() => {
+      throw new Error("Funding is not confirmed yet. Retry this same demo wallet to check again; keep this tab open.");
+    });
+    if (receipt.status !== "success") throw new Error("The test ETH transfer failed on Sepolia. Retry, or get test ETH from the faucet.");
+  }
   // belt and braces: the balance must be there before the first transaction is signed
   for (let i = 0; i < 20 && (await balanceOf(w.address)) === 0n; i++) await new Promise((r) => setTimeout(r, 1500));
   if ((await balanceOf(w.address)) === 0n) throw new Error("The gas money did not arrive. Try again in a minute.");

@@ -11,6 +11,7 @@ import { short, type Wallet } from "@/lib/wallet";
 import { HISTORY_KEY, type RecentMatch } from "./RecentMatches";
 import { PrivateTerminal } from "./PrivateTerminal";
 import { ClueBoard, Notice, Readiness, ResultBanner, RevealCard, StepList } from "./ui";
+import { GasHelp, needsGas } from "./GasHelp";
 
 export type Seat = "A" | "B";
 export type Mode = "remote" | "pass" | "ghost";
@@ -170,6 +171,14 @@ export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; s
         </dl>
       </header>
 
+      {mySeat && ![Phase.Finished, Phase.Expired].includes(room.phase) && <section className="panel" aria-label="Next step" aria-live="polite">
+        <strong>{busy ? stepsTitle : pending === "ghostClue" ? "Opening Ghost’s clue" : pending === "attempt" ? "Checking the connection" : pending === "challenge" ? "Revealing this challenge" : room.phase === Phase.Waiting ? "Send the invite link to your friend" : myTurn ? room.phase === Phase.Clues ? "Open your signals, then send one clue" : selected[mySeat] === null ? "Pick one of your lit frequencies" : "Lock your frequency" : `Waiting for ${partnerName}`}</strong>
+        <StepList steps={steps} />
+        {busy && <p className="tiny muted">Keep this page open. Sepolia and encrypted checks can take 15–60 seconds per step, sometimes longer.</p>}
+        {!busy && steps.some(s => s.state === "done") && <p className="tiny muted">Last confirmed: {steps.filter(s => s.state === "done").at(-1)?.label}</p>}
+        {actionErr && <Notice kind="error">{actionErr}{needsGas(actionErr) && <GasHelp address={settler?.address} />}</Notice>}
+      </section>}
+
       {showBanner && latest && (
         <div className="banner-wrap">
           <ResultBanner connected={latest.connected} attempt={latest.attempt} points={latest.points} onNext={() => setAck(latest.key)} />
@@ -179,7 +188,7 @@ export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; s
 
       {room.phase !== Phase.Waiting && room.phase !== Phase.Expired && room.phase !== Phase.Finished && <ClueBoard c={c} ghost={room.ghost} />}
 
-      {mySeat && room.phase === Phase.Clues && <p className="tiny"><Link href="/how" target="_blank">Need help with clues? Open the worked example</Link>. Each move can take 15?60 seconds; your wallet may ask for a signature.</p>}
+      {mySeat && room.phase === Phase.Clues && <details className="panel"><summary>How do I choose a clue?</summary><p>{room.ghost ? "Your row clue does not change Ghost’s pick. Ghost’s half-clue narrows the answer to two columns. Try one of your lit signals there; after a miss, try the other column." : "A names a row; B names a half. You do not know the shared signal yet. Agree what your clues mean before playing—for example, which of your signals they describe. Clues guide your partner but do not guarantee the answer."}</p><Link href="/how" target="_blank">Try the worked example ↗</Link></details>}
       {me && c && [Phase.Clues, Phase.Choosing, Phase.Resolving, Phase.Revealing].includes(room.phase) && (
         <PrivateTerminal
           wallet={me}
@@ -219,6 +228,7 @@ export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; s
             {myTurn ? (
               <>
                 <h2>Choose the frequency you both hold</h2>
+                {room.ghost && <p>Ghost narrowed it to columns {c.clueB === 1 ? "1–2" : "3–4"}. Try one of your two lit signals in those columns.{c.attempt === 1 ? " Your first pick missed; try the other column." : ""}</p>}
                 <p className="muted">Open your terminal to see your four lit frequencies — one in each column. Exactly one column matches your partner&apos;s, and the clues above tell you where to look. Pick that one; your choice is encrypted before it leaves this device.</p>
                 <button className="btn primary big" disabled={busy || selected[mySeat!] === null}
                   onClick={async () => {
@@ -226,7 +236,7 @@ export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; s
                     const ok = await run("Locking your transmission", (on) => lockChoice(me!, roomId, f, on));
                     if (ok) { setSelected((s) => ({ ...s, [mySeat!]: null })); setCloseSignal((x) => x + 1); }
                   }}>
-                  {selected[mySeat!] === null ? "Open your terminal and pick a frequency" : "Lock transmission"}
+                  {selected[mySeat!] === null ? "Pick a lit frequency above" : "Lock frequency"}
                 </button>
               </>
             ) : mySeat ? <p>Your choice is sealed. Waiting for {partnerName}.</p> : <p>Both operators are choosing.</p>}
@@ -270,8 +280,7 @@ export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; s
           </div>
         )}
 
-        <StepList steps={steps} title={stepsTitle} />
-        {actionErr && <Notice kind="error">{actionErr} {steps.find((s) => s.tx) && <>· see the transaction link above.</>}</Notice>}
+        {(!mySeat || [Phase.Finished, Phase.Expired].includes(room.phase)) && <><StepList steps={steps} title={stepsTitle} />{actionErr && <Notice kind="error">{actionErr}{needsGas(actionErr) && <GasHelp address={settler?.address} />}</Notice>}</>}
       </section>
 
       {me && c && otherMaskHandle && [Phase.Clues, Phase.Choosing].includes(room.phase) && !room.ghost && (
@@ -304,6 +313,7 @@ export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; s
 
 function InviteBox({ room }: { room: Room }) {
   const [copied, setCopied] = useState(false);
+  const [shareError, setShareError] = useState<string>();
   const url = typeof window !== "undefined" ? `${window.location.origin}/play?room=${room.id}` : "";
   const pinned = room.invited !== "0x0000000000000000000000000000000000000000";
   return (
@@ -312,9 +322,10 @@ function InviteBox({ room }: { room: Room }) {
       <p>Send this link. {pinned ? `Only ${short(room.invited)} can take the seat.` : "The first other wallet to join takes the seat."}</p>
       <div className="invite">
         <input readOnly value={url} aria-label="Invite link" onFocus={(e) => e.currentTarget.select()} />
-        <button className="btn" onClick={async () => { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); }}>{copied ? "Copied" : "Copy"}</button>
-        {typeof navigator !== "undefined" && "share" in navigator && <button className="btn" onClick={() => navigator.share({ title: "Signal Room", text: "Find the one frequency we both hold.", url })}>Share</button>}
+        <button className="btn" onClick={async () => { try { await navigator.clipboard.writeText(url); setCopied(true); setShareError(undefined); setTimeout(() => setCopied(false), 2000); } catch { setShareError("Select the invite link above and copy it manually."); } }}>{copied ? "Copied" : "Copy"}</button>
+        {typeof navigator !== "undefined" && "share" in navigator && <button className="btn" onClick={async () => { try { await navigator.share({ title: "Signal Room", text: "Find the one frequency we both hold.", url }); } catch (e) { if ((e as Error).name !== "AbortError") setShareError("Sharing is unavailable. Copy the invite link instead."); } }}>Share</button>}
       </div>
+      {shareError && <p role="status">{shareError}</p>}
       <p className="tiny muted">The page updates by itself when they join. Talk on a call while you play.</p>
     </div>
   );

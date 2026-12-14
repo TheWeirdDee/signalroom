@@ -18,6 +18,25 @@ it("does not treat a dust balance as enough gas for a match", async () => {
 });
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+it("does not report a reverted faucet transfer as funded", async () => {
+  mocked.getBalance.mockResolvedValue(0n);
+  mocked.getTransactionCount.mockResolvedValue(0);
+  mocked.waitForTransactionReceipt.mockResolvedValue({ status: "reverted" });
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ tx: "0x1234" }), { status: 200 })));
+  await expect(fundDemoWallet(demoWallet("me")!)).rejects.toThrow(/transfer failed/);
+});
+it("keeps the same funding recipient when a pending transfer is retried", async () => {
+  mocked.getBalance.mockResolvedValueOnce(0n).mockResolvedValueOnce(0n).mockResolvedValue(100n);
+  mocked.getTransactionCount.mockResolvedValue(0);
+  mocked.waitForTransactionReceipt.mockRejectedValueOnce(new Error("Receipt timeout")).mockResolvedValue({ status: "success" });
+  const fetcher = vi.fn(async () => new Response(JSON.stringify({ tx: "0x1234" }), { status: 200 }));
+  vi.stubGlobal("fetch", fetcher);
+  const w = demoWallet("me")!;
+  await expect(fundDemoWallet(w)).rejects.toThrow(/Retry this same demo wallet/);
+  await fundDemoWallet(w);
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(fetcher.mock.calls.map(call => JSON.parse((call as any)[1].body).address)).toEqual([w.address, w.address]);
+});
 it("retries a busy funding sender but does not create a second wallet", async () => {
   vi.useFakeTimers();
   mocked.getBalance.mockResolvedValueOnce(0n).mockResolvedValue(100n);

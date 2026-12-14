@@ -1,0 +1,24 @@
+import { act, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+const mocks = vi.hoisted(() => ({ read: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams("room=20") }));
+vi.mock("@/lib/chain", () => ({ readRoom: mocks.read, explainError: (e: Error) => e.message }));
+vi.mock("@/lib/actions", () => ({ simpleTx: vi.fn() }));
+vi.mock("@/lib/fhe", () => ({ resetWalletSdks: vi.fn() }));
+vi.mock("@/lib/wallet", () => ({ restoreWallet: async () => null, short: (a: string) => a }));
+vi.mock("@/components/WalletPicker", () => ({ WalletPicker: () => <p>Choose wallet</p> }));
+vi.mock("@/components/GameView", () => ({ GameView: () => <p>Game board</p> }));
+import Page from "@/app/play/page";
+afterEach(() => vi.useRealTimers());
+it("refreshes an open invite when another wallet takes the seat", async () => {
+  vi.useFakeTimers();
+  const room = { id: 20n, phase: 1, playerA: "0xa", playerB: "0x0000000000000000000000000000000000000000", invited: "0x0000000000000000000000000000000000000000", ghost: false };
+  mocks.read.mockResolvedValueOnce(room).mockResolvedValue({ ...room, phase: 2, playerB: "0xb" });
+  render(<Page />);
+  await act(async () => {});
+  expect(screen.getByRole("heading", { name: /invited to Signal Room/ })).toBeTruthy();
+  await act(async () => { await vi.advanceTimersByTimeAsync(3500); });
+  expect(screen.queryByRole("heading", { name: /invited to Signal Room/ })).toBeNull();
+  expect(screen.getByText(/You’re watching room #20/)).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Start your own match" })).toBeTruthy();
+});

@@ -26,9 +26,36 @@ const base = process.env.BASE_URL ?? "http://localhost:3000";
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `mobile content must not overflow horizontally: ${JSON.stringify(overflow)}`);
       fs.mkdirSync("../screenshots/regression", { recursive: true });
       await page.screenshot({ path: `../screenshots/regression/practice-${width}.png`, fullPage: true });
+      // Simulate only the wallet connection and zero balance; never request a transaction.
+      await page.addInitScript(() => {
+        window.ethereum = { request: async ({ method }) => {
+          if (method === "eth_requestAccounts") return ["0x00000000000000000000000000000000000000ab"];
+          if (method === "eth_chainId") return "0xaa36a7";
+          throw new Error(`Unexpected wallet request: ${method}`);
+        } };
+      });
+      await page.route("**/*", async route => {
+        if (route.request().method() === "POST") {
+          try {
+            const body = route.request().postDataJSON();
+            if (body.method === "eth_getBalance") return route.fulfill({ json: { jsonrpc: "2.0", id: body.id, result: "0x0" } });
+            if (Array.isArray(body) && body.every(item => item.method === "eth_getBalance")) return route.fulfill({ json: body.map(item => ({ jsonrpc: "2.0", id: item.id, result: "0x0" })) });
+          } catch { /* other requests are unchanged */ }
+        }
+        return route.continue();
+      });
+      await page.goto(base + "/new?mode=friend");
+      await page.getByRole("button", { name: /Use my own wallet/ }).click();
+      await page.getByText(/needs Sepolia test ETH to play/).waitFor();
+      await page.getByRole("link", { name: /Get free test ETH/ }).last().waitFor();
+      assert.equal(await page.getByLabel("Wallet address for faucet").inputValue(), "0x00000000000000000000000000000000000000ab");
+      assert.equal(await page.getByRole("button", { name: /Reset demo|fresh demo/ }).count(), 0);
+      assert(await page.getByRole("button", { name: "Reconnect / check balance" }).isEnabled());
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "funding recovery must fit the screen");
+      await page.screenshot({ path: `../screenshots/regression/funding-${width}.png`, fullPage: true });
       assert.deepEqual(errors, [], "pages must not throw browser errors");
       await context.close();
-      console.log(`PASS: ${width}px onboarding, funding fallback, practice interaction, and browser errors`);
+      console.log(`PASS: ${width}px onboarding, funding fallback, zero-balance recovery, practice interaction, and browser errors`);
     }
     const navigation = await browser.newPage({ reducedMotion: "no-preference" });
     await navigation.goto(base + "/how");

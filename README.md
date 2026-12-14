@@ -207,7 +207,7 @@ Requests are reserved atomically before sending: ten per connection per hour, on
 | 13 | Two players (invite link) | Completed |
 | 14 | Pass-and-play (phone) | 0/6, checked |
 | 17 | Ghost (automated) | 5/6 |
-| 18 | Two players (automated) | Completed |
+| 18 | Two players (automated) | Unfinished; stopped during challenge one |
 | 19 | Pass-and-play (automated) | 4/6 |
 
 Automated acceptance transcripts are in `evidence/acceptance-*.txt`; checker output in `evidence/check-room*.txt`.

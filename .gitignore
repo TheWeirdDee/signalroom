@@ -19,6 +19,9 @@ screenshots/
 .env*
 
 contracts/dist/
+.opencode/
+.impeccable/
+.freebuff/
 
 !.env.example
 !web/.env.example

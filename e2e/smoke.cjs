@@ -1,4 +1,4 @@
-﻿// Read-only browser smoke suite: no faucet sends and no gameplay transactions.
+// Read-only browser smoke suite: no faucet sends and no gameplay transactions.
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -30,6 +30,13 @@ const base = process.env.BASE_URL ?? "http://localhost:3000";
       await context.close();
       console.log(`PASS: ${width}px onboarding, funding fallback, practice interaction, and browser errors`);
     }
+    const navigation = await browser.newPage({ reducedMotion: "no-preference" });
+    await navigation.goto(base + "/how");
+    await navigation.getByRole("link", { name: "Signal Room home", exact: true }).click();
+    await navigation.locator("#how-h").scrollIntoViewIfNeeded();
+    await navigation.waitForFunction(() => Number(getComputedStyle(document.querySelector("#how-h")).opacity) > 0.9, null, { timeout: 5000 });
+    await navigation.close();
+    console.log("PASS: animated content remains visible after client navigation");
     const response = await fetch(base + "/api/health");
     const health = await response.json();
     assert.equal(health.chainId, 11155111); assert.match(health.release, /^[a-f0-9]{16}$/);

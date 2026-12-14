@@ -17,6 +17,7 @@ function tracker(labels: string[], on: OnSteps) {
     start(i: number, detail?: string) { t0 = performance.now(); steps[i] = { ...steps[i], state: "doing", detail }; emit(); },
     done(i: number, extra: Partial<Step> = {}) { steps[i] = { ...steps[i], ...extra, state: "done", ms: Math.round(performance.now() - t0) }; emit(); },
     fail(i: number, detail: string) { steps[i] = { ...steps[i], state: "error", detail }; emit(); },
+    finish(detail: string) { steps.forEach((step, i) => { steps[i] = { ...step, state: "done", detail: i === steps.length - 1 ? detail : step.detail }; }); emit(); },
     note(i: number, extra: Partial<Step>) { steps[i] = { ...steps[i], ...extra }; emit(); },
   };
 }
@@ -45,9 +46,11 @@ export type SettleKind = "ghostClue" | "attempt" | "challenge";
  * Anyone can settle: read the handles the contract expects, ask the Zama network for the public decryption and
  * its KMS proof, and submit both. The contract checks the signatures; it never takes handles from the caller.
  */
-export async function settle(kind: SettleKind, roomId: bigint, payer: Wallet, on: OnSteps) {
+export async function settle(kind: SettleKind, roomId: bigint, payer: Wallet, on: OnSteps, target?: { challenge: number; attempt: number }) {
   const t = tracker(["Reading the sealed values", "Zama network decrypting (with proof)", "Submitting the proof", "Verified onchain"], on);
   let i = 0;
+  let expectedChallenge = target?.challenge;
+  const completed = (room: any, ch: any) => expectedChallenge !== undefined && (Number(room[5]) > expectedChallenge || (Number(room[5]) === expectedChallenge && (kind === "ghostClue" ? Number(ch.clueB) > 0 : kind === "attempt" ? Number(ch.result?.[target?.attempt ?? 0]) > 0 : ch.revealed === true)));
   try {
     t.start(0);
     let handles: Hex[] = [];
@@ -60,6 +63,8 @@ export async function settle(kind: SettleKind, roomId: bigint, payer: Wallet, on
         ch = await publicClient.readContract({ address: CONTRACT, abi, functionName: "getChallenge", args: [roomId, room[5]], blockNumber });
       } catch { await new Promise((r) => setTimeout(r, 1500)); continue; }
       const phase = Number(room[4]);
+      expectedChallenge ??= Number(room[5]);
+      if (completed(room, ch)) { t.finish("Another player has already completed this step."); return; }
       if (kind === "ghostClue" && phase === 2) handles = [ch.ghostHalf];
       if (kind === "attempt" && phase === 4) handles = [ch.success[Number(ch.attempt)]];
       if (kind === "challenge" && phase === 5)
@@ -77,6 +82,16 @@ export async function settle(kind: SettleKind, roomId: bigint, payer: Wallet, on
     await send(payer.client as Writer, fn, [roomId, r.abiEncodedClearValues, r.decryptionProof], (tx) => { t.done(2, { tx }); i = 3; t.start(3); });
     t.done(3);
   } catch (e) {
+    // Both players may relay the same proof. A successful relay by the partner is normal progress.
+    if (expectedChallenge !== undefined) {
+      try {
+        const latest = await publicClient.readContract({ address: CONTRACT, abi, functionName: "getRoom", args: [roomId] }) as any;
+        const challenge = await publicClient.readContract({ address: CONTRACT, abi, functionName: "getChallenge", args: [roomId, expectedChallenge] }) as any;
+        if (completed(latest, challenge)) {
+          t.finish("Another player has already completed this step."); return;
+        }
+      } catch { /* keep the original error when chain state cannot be confirmed */ }
+    }
     t.fail(i, String((e as any)?.message ?? e));
     throw e;
   }

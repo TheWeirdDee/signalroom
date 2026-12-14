@@ -4,7 +4,8 @@
   "type": "module",
   "description": "Independent read-only checker and live Sepolia gate scripts for Signal Room",
   "scripts": {
-    "check": "tsx src/check.ts"
+    "check": "tsx src/check.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@zama-fhe/sdk": "3.9.2",
@@ -12,5 +13,8 @@
     "tsx": "4.23.15",
     "typescript": "7.0.2",
     "viem": "2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12"
   }
 }

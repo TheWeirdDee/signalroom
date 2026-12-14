@@ -118,7 +118,7 @@ export function GameView({ roomId, seats, mode, onRematch }: { roomId: bigint; s
   const settler = seats.A ?? seats.B;
   const doSettle = useCallback((kind: SettleKind) => settler && run(
     kind === "ghostClue" ? "Opening Ghost's clue" : kind === "attempt" ? "Checking the connection" : "Opening this challenge for everyone",
-    (on) => settle(kind, roomId, settler, on)), [run, roomId, settler]);
+    (on) => settle(kind, roomId, settler, on, room && c ? { challenge: room.challengeIndex, attempt: c.attempt } : undefined)), [run, roomId, settler, room?.challengeIndex, c?.attempt]);
   const settlementAction = useRef(doSettle);
   settlementAction.current = doSettle;
   useEffect(() => {

@@ -6,70 +6,132 @@ export const metadata = {
   description: "How Signal Room works, who can read what, and how to run, verify and check it yourself.",
 };
 
+const SECTIONS = [
+  ["quickstart", "Quickstart"],
+  ["rules", "The rules"],
+  ["reads", "Who can read what"],
+  ["run", "Run it yourself"],
+  ["checker", "Independent checker"],
+  ["trust", "Trust & security"],
+  ["contract", "Contract"],
+];
+
 export default function Docs() {
   return (
-    <div className="prose">
-      <Link className="back" href="/">← Signal Room</Link>
-      <h1>Documentation</h1>
-      <p>A cooperative two-player puzzle that only exists because the chain keeps its state encrypted. Each operator is dealt four secret frequencies; exactly one is live for both. One clue each, then both lock a frequency in secret. Three challenges, two attempts each, a synchronization rating out of six.</p>
+    <div className="docs">
+      <aside className="docs-nav">
+        <Link className="docs-back" href="/">← Signal Room</Link>
+        <p className="docs-nav-title">On this page</p>
+        <nav aria-label="Sections">
+          {SECTIONS.map(([id, label]) => (
+            <a key={id} href={`#${id}`}>{label}</a>
+          ))}
+        </nav>
+        <a className="docs-nav-cta" href="/new?mode=friend">Play now</a>
+      </aside>
 
-      <h2>Quickstart</h2>
-      <p>Open <Link href="/">the game</Link> and pick a mode. No wallet is needed — the site makes two demo wallets on Sepolia and covers their gas. For a two-device game, one player creates a room and sends the invite link.</p>
-      <ul>
-        <li><Link href="/new?mode=friend">Play with a friend</Link> — two devices, a shared invite link.</li>
-        <li><Link href="/pass">Pass and play</Link> — two people, one phone.</li>
-        <li><Link href="/new?mode=ghost">Play the Ghost</Link> — solo, against an onchain bot.</li>
-      </ul>
+      <article className="docs-body">
+        <header className="docs-head">
+          <p className="kicker">Documentation</p>
+          <h1>Signal Room</h1>
+          <p className="docs-lede">A cooperative two-player puzzle that only exists because the chain keeps its state encrypted. Two secret hands, one shared frequency, one clue each.</p>
+        </header>
 
-      <h2>The rules</h2>
-      <ol>
-        <li>Eight frequencies sit in four columns, an upper and a lower in each. Each operator has exactly one lit per column.</li>
-        <li>Exactly one frequency is lit for both operators. In the other three columns they hold opposite rows.</li>
-        <li>Operator A may say only “upper row” or “lower row”. Operator B may say only “left half” or “right half”.</li>
-        <li>Both lock a frequency in secret. The same one connects. A miss tells you nothing about whose pick was wrong, and you get one more try with the same signals.</li>
-        <li>Two points for a first-try connection, one for a second, zero otherwise. Rating out of six.</li>
-        <li>When a challenge ends, its signals and choices are opened with a KMS proof so anyone can recheck the score.</li>
-      </ol>
+        <section className="docs-section" id="quickstart">
+          <h2>Quickstart</h2>
+          <p>No wallet needed — the site makes demo wallets on Sepolia and covers their gas. Pick a mode:</p>
+          <div className="docs-cards">
+            <a className="docs-card" href="/new?mode=friend">
+              <h3>Play with a friend</h3>
+              <p>Two devices and an invite link. The real deduction: two clues combine to find the shared column.</p>
+              <span className="docs-card-cta">Start a room →</span>
+            </a>
+            <a className="docs-card" href="/pass">
+              <h3>Pass and play</h3>
+              <p>Two people, one phone. The screen hands the device over after every move.</p>
+              <span className="docs-card-cta">Pass the device →</span>
+            </a>
+            <a className="docs-card" href="/new?mode=ghost">
+              <h3>Play the Ghost</h3>
+              <p>Solo, against an onchain bot. Its rule is public; nobody reads its signals either.</p>
+              <span className="docs-card-cta">Play solo →</span>
+            </a>
+          </div>
+        </section>
 
-      <h2>Who can read what</h2>
-      <table>
-        <thead><tr><th>Value</th><th>Who can read it</th><th>When it becomes public</th></tr></thead>
-        <tbody>
-          <tr><td>Operator A&apos;s four signals</td><td>Operator A&apos;s wallet only</td><td>When the challenge ends</td></tr>
-          <tr><td>Operator B&apos;s four signals</td><td>Operator B&apos;s wallet only (nobody for Ghost)</td><td>When the challenge ends</td></tr>
-          <tr><td>The shared column</td><td>Not directly disclosed; inference is possible</td><td>Implied by both sets when the challenge ends</td></tr>
-          <tr><td>Each locked choice</td><td>The player who made it</td><td>When the challenge ends</td></tr>
-          <tr><td>Connected or not</td><td>Everyone, with a KMS proof</td><td>Right after both lock</td></tr>
-          <tr><td>Clues, wallets, timing, phase</td><td>Everyone</td><td>Immediately</td></tr>
-        </tbody>
-      </table>
+        <section className="docs-section" id="rules">
+          <h2>The rules</h2>
+          <ol className="docs-list">
+            <li><strong>Eight frequencies</strong> sit in four columns, an upper and a lower in each. You hold one lit per column; so does your partner.</li>
+            <li><strong>Exactly one column matches.</strong> In the other three, you hold opposite rows. The matching column is your connection.</li>
+            <li><strong>Operator A</strong> may say only “upper row” or “lower row”. <strong>Operator B</strong> may say only “left half” or “right half”.</li>
+            <li>Both lock a frequency in secret. The same one connects. A miss reveals nothing about whose pick was wrong — one more try, same signals.</li>
+            <li><strong>2 points</strong> for a first-try connection, <strong>1</strong> for a second, <strong>0</strong> otherwise. Rating out of six.</li>
+            <li>When a challenge ends, its signals and choices open with a proof anyone can recheck.</li>
+          </ol>
+        </section>
 
-      <h2>Run it yourself</h2>
-      <pre><code>{`# contracts
+        <section className="docs-section" id="reads">
+          <h2>Who can read what</h2>
+          <div className="docs-table">
+            <table>
+              <thead><tr><th>Value</th><th>Who can read it</th><th>Becomes public</th></tr></thead>
+              <tbody>
+                <tr><td>Operator A&apos;s four signals</td><td>A&apos;s wallet only</td><td>When the challenge ends</td></tr>
+                <tr><td>Operator B&apos;s four signals</td><td>B&apos;s wallet only (nobody for Ghost)</td><td>When the challenge ends</td></tr>
+                <tr><td>The shared column</td><td>Nobody (computed under encryption)</td><td>Implied by both sets, at the end</td></tr>
+                <tr><td>Each locked choice</td><td>The player who made it</td><td>When the challenge ends</td></tr>
+                <tr><td>Connected or not</td><td>Everyone, with a KMS proof</td><td>Right after both lock</td></tr>
+                <tr><td>Clues, wallets, timing</td><td>Everyone</td><td>Immediately</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="docs-section" id="run">
+          <h2>Run it yourself</h2>
+          <pre className="docs-code"><code>{`# contracts
 cd contracts && npm install && npm test
 
 # website
 cd web && npm install && npm run build
 
+# frontend tests + typecheck
+cd web && npm test && npm run typecheck
+
 # independent checker (reads Sepolia, no website)
 cd checker && npm install && npx tsx src/check.ts 2`}</code></pre>
-      <p>Pinned versions: Solidity 0.8.27, <code>@fhevm/solidity</code> 0.11.1, <code>@zama-fhe/sdk</code> 3.9.2, Next.js 16, React 19, viem 2.</p>
+          <p>Pinned: Solidity 0.8.27, <code>@fhevm/solidity</code> 0.11.1, <code>@zama-fhe/sdk</code> 3.9.2, Next.js 16, React 19, viem 2.</p>
+        </section>
 
-      <h2>Independent checker</h2>
-      <p><code>checker/src/check.ts</code> reads Sepolia directly, asks the Zama network to re-decrypt every handle the contract opened, compares the values with what the contract stored, and recomputes shared frequencies, attempts, points and the rating from the rules.</p>
-      <pre><code>{`cd checker && npx tsx src/check.ts 2   # ALL CHECKS PASSED
+        <section className="docs-section" id="checker">
+          <h2>Independent checker</h2>
+          <p><code>checker/src/check.ts</code> reads Sepolia directly, asks the Zama network to re-decrypt every handle the contract opened, compares the values with what the contract stored, and recomputes shared frequencies, attempts, points and the rating from the rules.</p>
+          <pre className="docs-code"><code>{`cd checker && npx tsx src/check.ts 2   # ALL CHECKS PASSED
 cd checker && npx tsx src/check.ts 5   # ALL CHECKS PASSED (Ghost)`}</code></pre>
+          <div className="docs-callout">
+            <strong>What it proves — and what it does not.</strong> The KMS signatures authenticate each decryption under Zama&apos;s trust model. They do not prove the quality of the onchain randomness, and nothing proves what anyone said out loud.
+          </div>
+        </section>
 
-      <h2>Trust assumptions</h2>
-      <ul>
-        <li>Decryptions are authenticated by signatures from Zama&apos;s key management network and checked onchain with <code>FHE.checkSignatures</code>.</li>
-        <li>The proof does not show the quality of the onchain randomness, and nothing proves what anyone said out loud.</li>
-        <li>No anti-collusion or Sybil claim: wallets, timing, room membership and phase are public.</li>
-        <li>Completed gameplay values are permanently public on Sepolia.</li>
-      </ul>
+        <section className="docs-section" id="trust">
+          <h2>Trust &amp; security</h2>
+          <ul className="docs-list">
+            <li>Decryptions are authenticated by Zama&apos;s key management network and checked onchain with <code>FHE.checkSignatures</code>.</li>
+            <li>No anti-collusion or Sybil claim. Wallets, timing, room membership and phase are public. The clue rule is a rule of the game, not something the contract can police.</li>
+            <li>Completed gameplay values are permanently public on Sepolia.</li>
+            <li>An unfinished room can be closed by anyone after the mover&apos;s 10 minutes. Closing opens no secret. Once disclosure starts, settlement is retryable by anyone, forever.</li>
+            <li>All keys are gitignored and never committed. There is no admin, owner or upgrade path.</li>
+          </ul>
+        </section>
 
-      <h2>Contract</h2>
-      <p>Deployed and source-verified on Sepolia (chain 11155111): <a href={addrUrl(CONTRACT)}>{CONTRACT}</a>. Source: <a href={REPO_URL}>github.com/TheWeirdDee/signalroom</a>.</p>
+        <section className="docs-section" id="contract">
+          <h2>Contract</h2>
+          <p>Deployed and source-verified on Sepolia (chain ID 11155111):</p>
+          <pre className="docs-code"><code>{CONTRACT}</code></pre>
+          <p><a href={addrUrl(CONTRACT)} target="_blank" rel="noreferrer">View on Etherscan</a> · <a href={REPO_URL} target="_blank" rel="noreferrer">Source on GitHub</a></p>
+        </section>
+      </article>
     </div>
   );
 }

@@ -114,6 +114,8 @@ export function explainError(e: unknown): string {
   }
   const err = e as any;
   const m = String(err?.message ?? err?.reason ?? err?.shortMessage ?? (typeof err?.data?.message === "string" ? err.data.message : e));
+  if (err?.code === 4001 || /user rejected|rejected the request|denied the request|cancelled by user/i.test(m)) return "You cancelled the connection in your wallet. Approve the request to continue.";
+  if (err?.code === -32002) return "A wallet request is already pending. Open your wallet, approve or dismiss it, then try again.";
   if (!m || m === "[object Object]" || m === "undefined" || m === "null") {
     return typeof err?.code === "number" ? `Your wallet returned an error (code ${err.code}). Please try again.` : "Something went wrong. Please try again.";
   }

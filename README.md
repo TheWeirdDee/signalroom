@@ -171,7 +171,7 @@ The checker reads events from the Tenderly gateway because publicnode has pruned
 6. `npm run check:deployment` with `GAME_ADDRESS` set to compare runtime bytecode exactly.
 7. Play a full test round, then `cd checker && npm run check -- <roomId> <address>`.
 
-The default deploy target is `SignalRoom`; `Probe` must be selected explicitly if needed.
+The deploy script defaults to `SignalRoom`.
 
 ### Frontend
 
@@ -302,11 +302,10 @@ A recording plan, not evidence of a completed video. Use the deployed release, a
 ```
 contracts/  SignalRoom.sol, Hardhat tests, deploy script
 web/        Next.js app (app router), Zama browser SDK, drip API
-checker/    independent read-only checker and gate scripts
+checker/    independent read-only transcript checker
 balance/    full enumeration and strategy balance tests
-e2e/        Playwright drivers and screen capture
+e2e/        browser smoke tests and live acceptance driver
 evidence/   real Sepolia gate log, live round transcript, checker output
-internal/   source brief (gitignored)
 screenshots/ phone and desktop screens (gitignored)
 ```
 

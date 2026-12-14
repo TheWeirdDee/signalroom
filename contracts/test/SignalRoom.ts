@@ -112,7 +112,6 @@ describe("SignalRoom", function () {
   async function playChallenge(id: bigint, idx: number, outcome: 2 | 1 | 0) {
     const { a, b } = await masks(id, idx);
     const s = shared(a, b);
-    const notShared = [0, 1, 2, 3].filter((i) => !s.includes(i));
     const hit = ownFreq(a, s[0]);
     // a miss: different columns
     const missA = ownFreq(a, s[0]);
@@ -138,12 +137,11 @@ describe("SignalRoom", function () {
     expect(c.points).to.eq(outcome);
     expect(c.clearMaskA).to.eq(a);
     expect(c.clearMaskB).to.eq(b);
-    void notShared;
     return { a, b };
   }
 
   // draw ---------------------------------------------------------------------------------
-  it("every drawn challenge shares exactly one frequency (40 draws, uniform column)", async function () {
+  it("every drawn challenge shares exactly one frequency (40 draws)", async function () {
     const counts = [0, 0, 0, 0, 0];
     for (let i = 0; i < 40; i++) {
       await (await game.connect(A).createGhostRoom()).wait();

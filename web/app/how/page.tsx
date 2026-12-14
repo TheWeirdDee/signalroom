@@ -13,7 +13,7 @@ const SECTIONS = [
   ["challenge", "A challenge, step by step"],
   ["clues", "Reading the clues"],
   ["scoring", "Scoring"],
-  ["ghost", "Ghost mode"],
+  ["ghost", "Practice with Ghost"],
   ["reads", "Who can read what"],
   ["why", "Why it's encrypted"],
   ["trust", "Trust & limits"],
@@ -61,7 +61,7 @@ export default function How() {
         <section className="docs-section" id="challenge">
           <h2>A challenge, step by step</h2>
           <ol className="docs-list">
-            <li><strong>Deal.</strong> The contract draws two secret hands with onchain randomness. Your wallet can decrypt only your own four frequencies — nobody, not even the deployer, can see your partner&apos;s.</li>
+            <li><strong>Deal.</strong> The contract draws two secret hands with onchain randomness. During play, each wallet can decrypt only its own four frequencies. Once the challenge ends, the transcript becomes public.</li>
             <li><strong>Look at your hand.</strong> Open your private terminal to see which four frequencies are lit for you. Keep the screen to yourself.</li>
             <li><strong>One clue each.</strong> Operator A sends a clue first, then Operator B. The clues are public and restricted — they are the only structured information you are allowed to pass.</li>
             <li><strong>Lock in secret.</strong> Both players pick one of their lit frequencies and lock it, encrypted on their own device. Neither sees the other&apos;s choice.</li>
@@ -98,8 +98,8 @@ export default function How() {
         </section>
 
         <section className="docs-section" id="ghost">
-          <h2>Ghost mode</h2>
-          <p><strong>Ghost</strong> is an onchain bot that plays Operator B so you can practice solo. It is dealt signals like anyone, and nobody can read them. Its rule is public and honest:</p>
+          <h2>Practice with Ghost</h2>
+          <p><strong>Ghost</strong> is an onchain bot that plays Operator B so you can practice solo. During play its hand is readable by no one — not even you. Its rule is public and honest:</p>
           <div className="docs-callout">
             <strong>Ghost&apos;s rule.</strong> It always picks the <strong>lowest-numbered</strong> frequency that is live for both of you, and its clue truthfully names the half that frequency is in.
           </div>

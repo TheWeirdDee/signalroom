@@ -30,11 +30,12 @@ export default function Home() {
                 {WORD("One", 9, true)}{WORD("frequency", 10, true)}{WORD("works", 11)}{WORD("for", 12)}{WORD("both.", 13)}
               </span>
             </h1>
-            <p className="hero-lead">A cooperative puzzle that only exists because the chain keeps its state encrypted. Tune to the channel you both hold — without ever showing your screen.</p>
+            <p className="hero-lead">You and a friend each get four secret signals. Trade one clue each, then try to pick the same one — without ever showing your screen.</p>
             <div className="hero-actions">
-              <Link className="btn btn-light" href="/new?mode=friend">Play with a friend <span className="arrow">→</span></Link>
+              <Link className="btn btn-light" href="/how">Try a practice round <span className="arrow">→</span></Link>
+              <Link className="btn btn-signal" href="/new?mode=friend">Play with a friend <span className="arrow">→</span></Link>
+              <Link className="btn btn-ghost" href="/new?mode=ghost">Practice with Ghost</Link>
               <Link className="btn btn-ghost" href="/pass">Pass and play</Link>
-              <Link className="btn btn-ghost" href="/new?mode=ghost">Play the Ghost</Link>
             </div>
             <p className="hero-fine">Use your own Sepolia wallet, or a funded demo wallet when demo funding is available. New here? Try the worked example under How it works.</p>
           </div>
@@ -107,9 +108,9 @@ export default function Home() {
           <div className="console">
             <div className="console-top">
               <div>
-                <p className="kicker" data-enter>An illustrated round</p>
+                <p className="kicker" data-enter>Illustrated example</p>
                 <h2 className="h2" id="live-h" data-enter style={{ "--enter-i": 1 } as any}>Deal, clue, lock, verified.</h2>
-                <p data-enter style={{ "--enter-i": 2 } as any}>Every action is a real Sepolia transaction. Every result is decrypted by the Zama network and checked onchain — not computed in either browser.</p>
+                <p data-enter style={{ "--enter-i": 2 } as any}>This fixed illustration walks through a real round&apos;s steps. In the live game, each step is a real Sepolia transaction whose result is decrypted by the Zama network and checked onchain — not computed in either browser.</p>
               </div>
               <div data-enter style={{ "--enter-i": 3 } as any}>
                 <Link className="btn btn-light" href={`/receipt?room=${SAMPLE_ROOM}`}>Inspect a finished round <span className="arrow">→</span></Link>
@@ -159,8 +160,8 @@ export default function Home() {
               <Link className="btn btn-dark" href="/pass">Pass the device <span className="arrow">→</span></Link>
             </div>
             <div className="step-card" data-enter style={{ "--enter-i": 2 } as any}>
-              <h3>Play the Ghost</h3>
-              <p>Solo, against an onchain bot whose rule is public. Nobody reads its signals either.</p>
+              <h3>Practice with Ghost</h3>
+              <p>Practice solo against an onchain bot whose hand is encrypted during play.</p>
               <Link className="btn btn-dark" href="/new?mode=ghost">Play solo <span className="arrow">→</span></Link>
             </div>
           </div>

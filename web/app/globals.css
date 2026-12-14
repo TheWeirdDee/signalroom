@@ -186,6 +186,7 @@ main { padding: 0; min-height: 72vh; }
 /* ------------------------------------------------------------------ the replay demo */
 
 .demo { text-align: center; padding: 8px 0 28px; position: relative; }
+.demo-tag { display: inline-block; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: #9a8a72; border: 1px solid #ffffff1c; border-radius: 999px; padding: 3px 12px; margin-bottom: 16px; }
 .demo-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 640px; margin: 0 auto; }
 .demo-op { background: #161616; border: 1px solid #262626; border-radius: 14px; padding: 14px 14px 12px; text-align: left; }
 .demo-op-label { display: block; color: #9a9a9a; font-size: 0.78rem; margin-bottom: 10px; }

@@ -56,6 +56,7 @@ export function ConsoleDemo() {
 
   return (
     <div className="demo">
+      <span className="demo-tag">Illustrated example</span>
       <div className="demo-ops">
         <OpGrid label="Operator A · your screen" mask={A} visible={stage >= 1} stage={stage} />
         <OpGrid label="Operator B · their screen" mask={B} visible={stage >= 2} stage={stage} />

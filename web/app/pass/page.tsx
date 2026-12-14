@@ -70,7 +70,7 @@ export default function PassAndPlay() {
     <div className="narrow">
       <Back />
       <h1>Pass and play</h1>
-      <p>Two people, one phone or laptop. The page makes two <strong>demo wallets</strong> (one per operator) on the Sepolia test network and covers their gas. Each operator&apos;s signals are covered until they hold to view, and the screen asks you to hand over after every move.</p>
+      <p>Two players, one device. The page makes two <strong>demo wallets</strong> (one per operator) on the Sepolia test network and covers their gas. Each operator&apos;s signals are covered until they hold to view, and the screen asks you to hand over after every move.</p>
       <Notice kind="warn">The curtain only protects against glances: both demo wallets live in this browser tab. For real secrecy, play on two devices. When each challenge ends its signals and choices become permanently public on Sepolia.</Notice>
       <button className="btn primary big" disabled={busy || (fundingAvailable !== true && !savedSetup)} onClick={() => start(false)}>{busy ? "Setting up your match…" : savedSetup ? "Continue saved setup" : "Start a pass-and-play match"}</button>
       {fundingAvailable === false && <Notice kind="warn">Demo funding is unavailable. <a href="/new?mode=friend">Play on two devices with funded Sepolia wallets</a>, or check again after the host enables funding.</Notice>}

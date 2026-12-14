@@ -36,7 +36,7 @@ export function FrequencyGrid({ mask, otherMask, selected, onSelect, disabled, p
             const pickHere = picks?.filter((p) => p.freq === f) ?? [];
             const canPick = !!onSelect && !disabled && known && isActive(mask!, f);
             const state = shared ? "shared" : mine ? "active" : theirs ? "theirs" : "idle";
-            const desc = `${freqLong(f)}: ${!known ? "covered" : shared ? "active for both" : mine ? "active for you" : theirs ? "active for partner" : "not active"}${sel ? ", selected" : ""}${pickHere.length ? `, picked by ${pickHere.map((p) => p.label).join(" and ")}` : ""}`;
+            const desc = `${freqLong(f)}: ${!known ? "covered" : shared ? "active for both players" : mine ? "active for Player A" : theirs ? "active for Player B" : "not active"}${sel ? ", selected" : ""}${pickHere.length ? `, picked by ${pickHere.map((p) => p.label).join(" and ")}` : ""}`;
             return (
               <button
                 key={f}

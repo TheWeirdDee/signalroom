@@ -52,8 +52,8 @@ export default function Docs() {
               <span className="docs-card-cta">Pass the device →</span>
             </a>
             <a className="docs-card" href="/new?mode=ghost">
-              <h3>Play the Ghost</h3>
-              <p>Solo, against an onchain bot. Its rule is public; nobody reads its signals either.</p>
+              <h3>Practice with Ghost</h3>
+              <p>Solo, against an onchain bot whose hand is encrypted during play.</p>
               <span className="docs-card-cta">Play solo →</span>
             </a>
           </div>

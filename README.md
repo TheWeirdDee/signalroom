@@ -100,7 +100,7 @@ Pinned versions: Solidity 0.8.27 (cancun, viaIR), `@fhevm/solidity` 0.11.1, Hard
 20 passing (12s)
 
 shared column histogram over 40 draws [-,1,2,3,4]: 0 12 10 10 8
-every drawn challenge shares exactly one frequency (40 draws, uniform column)
+every drawn challenge shares exactly one frequency (40 draws)
 each operator can read only their own mask
 plays a full pair match: 2 + 1 + 0 = 3 / 6
 a perfect match rates 6 / 6
@@ -209,14 +209,17 @@ Requests are reserved atomically before sending: ten per connection per hour, on
 | 17 | Ghost (automated) | 5/6 |
 | 18 | Two players (automated) | Unfinished; stopped during challenge one |
 | 19 | Pass-and-play (automated) | 4/6 |
+| 21 | Ghost (fresh, clean browser) | 3/6 |
 
 Automated acceptance transcripts are in `evidence/acceptance-*.txt`; checker output in `evidence/check-room*.txt`.
 
 ### Screenshots
 
-- `screenshots/phone/` and `screenshots/desktop/`: every read-only screen at iPhone and desktop size.
-- `screenshots/live-phone/`: a full pass-and-play match on a phone, step by step.
-- `screenshots/live-desktop/`: a full two-player round through an invite link on desktop, including the denied read and refresh mid-round.
+Screenshots are captured during local runs and are not committed (the `screenshots/` folder is gitignored). The checked-in evidence is the text transcripts under `evidence/`:</p>
+
+- `evidence/acceptance-*.txt`: live acceptance runs (friend, Ghost, pass-and-play).
+- `evidence/check-room*.txt`: independent checker output for verified rooms.
+- `evidence/live-pair-room2.json`: measured per-step latency for a full two-player match.
 
 ## Security and trust
 

@@ -53,8 +53,8 @@ function Receipt() {
       <Back />
       <div className="receipt-paper">
         <p className="eyebrow">Match receipt · room #{id.toString()} · {room.ghost ? "solo with Ghost" : "two players"}</p>
-        <h1>Synchronization {room.rating}/6</h1>
-        <p className="muted">{PHASE_NAME[room.phase]}. Operator A {short(room.playerA)} · {room.ghost ? "Ghost" : `Operator B ${short(room.playerB)}`}.</p>
+        <h1>You connected · {room.rating}/6 points</h1>
+        <p className="muted">{PHASE_NAME[room.phase]}. Player A {short(room.playerA)} · {room.ghost ? "Ghost" : `Player B ${short(room.playerB)}`}.</p>
       </div>
       {room.phase !== Phase.Finished && <Notice>This match is not finished. Only settled challenge transcripts are shown. Pending disclosures may already be publicly decryptable. <Link href={`/play?room=${id}`}>Open the room</Link></Notice>}
 

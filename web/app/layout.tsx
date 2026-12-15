@@ -55,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main id="main">{children}</main>
         <footer className="site-foot">
+          <p className="foot-meta">This project is not audited, endorsed or operated by Zama. Use at your own risk.</p>
           <p className="foot-word" aria-hidden><span>Signal Room</span></p>
           <p className="foot-meta">
             A listening post on the Sepolia test network, built on Zama FHE. Contract{" "}

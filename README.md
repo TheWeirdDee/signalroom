@@ -1,5 +1,7 @@
 # Signal Room
 
+**This project is not audited, endorsed or operated by Zama. Use at your own risk.**
+
 A cooperative two-player puzzle that only exists because the chain keeps its state encrypted. Each operator is dealt four secret frequencies; exactly one is live for both. One clue each, then both lock a frequency in secret. Three challenges, two attempts each, a synchronization rating out of 6.
 
 ## Quick links

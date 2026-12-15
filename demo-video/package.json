@@ -1,0 +1,19 @@
+{
+  "name": "signalroom-demo",
+  "private": true,
+  "scripts": {
+    "render": "remotion render src/index.ts SignalRoom out/signalroom-demo.mp4 --codec=h264 --crf=17 --concurrency=3 --port=3144",
+    "still": "remotion still src/index.ts SignalRoom out/preview.png --frame=450"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "ffmpeg-static": "^5.3.0",
+    "typescript": "5.7.2"
+  }
+}

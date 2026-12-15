@@ -1,0 +1,257 @@
+{
+  "room": "29",
+  "score": 1,
+  "address": "0x927639f34D95505678c3426E5D6c2dAfBEe156B3",
+  "automated": true,
+  "elapsed": 453,
+  "checkerSummary": "ALL CHECKS PASSED",
+  "txLinks": [
+    {
+      "name": "ChallengeDrawn",
+      "hash": "0xb07bf6a0c2392795d069719e8e67ff0189f81c6ba11384fb9b502cceda8d0b87"
+    },
+    {
+      "name": "ChoiceLocked",
+      "hash": "0x8934f5b83635693f8c9a96fd6791fe5fe13386e93530a536f100c4de134c9d2d"
+    },
+    {
+      "name": "ChallengeSettled",
+      "hash": "0xe863fdced73703a672c65c6aec2ca45c2b3ac75c93c67adf6a52314e54ae6eb2"
+    }
+  ],
+  "videos": [
+    {
+      "file": "capture/video/page@2aac516c25ce9ff3311e58950e3e9192.webm",
+      "created": 1797309407178.838
+    },
+    {
+      "file": "capture/video/page@8866fa0217cee97b5faaa0ef17c2e921.webm",
+      "created": 1797309434089.4812
+    }
+  ],
+  "videoDuration": 463.52,
+  "times": [
+    {
+      "file": "shot-1.png",
+      "at": 60.89050073242188
+    },
+    {
+      "file": "shot-2.png",
+      "at": 86.63783862304687
+    },
+    {
+      "file": "shot-3.png",
+      "at": 113.72410107421875
+    },
+    {
+      "file": "shot-4.png",
+      "at": 117.17628540039063
+    },
+    {
+      "file": "shot-5.png",
+      "at": 186.42236376953124
+    },
+    {
+      "file": "shot-6.png",
+      "at": 190.78472973632813
+    },
+    {
+      "file": "shot-7.png",
+      "at": 227.31036962890624
+    },
+    {
+      "file": "shot-8.png",
+      "at": 247.78707373046876
+    },
+    {
+      "file": "shot-9.png",
+      "at": 257.5433876953125
+    },
+    {
+      "file": "shot-10.png",
+      "at": 259.6931062011719
+    },
+    {
+      "file": "shot-11.png",
+      "at": 307.8522705078125
+    },
+    {
+      "file": "shot-12.png",
+      "at": 310.3940373535156
+    },
+    {
+      "file": "shot-13.png",
+      "at": 358.8963779296875
+    },
+    {
+      "file": "shot-14.png",
+      "at": 368.44893896484376
+    },
+    {
+      "file": "shot-15.png",
+      "at": 378.0861027832031
+    },
+    {
+      "file": "shot-16.png",
+      "at": 380.2645439453125
+    },
+    {
+      "file": "shot-17.png",
+      "at": 414.98962133789064
+    },
+    {
+      "file": "shot-18.png",
+      "at": 419.01512475585935
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01-hook",
+      "title": "Public hands. No puzzle.",
+      "text": "On a public chain, this puzzle lasts about a second. Compare the four columns, and the shared signal is obvious. Signal Room keeps each hand hidden during play. Now you have to think together.",
+      "from": 0,
+      "duration": 13.659600443951165,
+      "rate": 1.1391954022988506
+    },
+    {
+      "id": "02-rules",
+      "title": "Four signals. One connection.",
+      "text": "You and a friend each get four secret signals, one in every column. Exactly one signal works for both of you. Exchange one clue each, then lock the frequency you think you share. You have two attempts.",
+      "from": 13.659600443951165,
+      "duration": 15.20455049944506,
+      "rate": 1.1391954022988506
+    },
+    {
+      "id": "03-invite",
+      "title": "One link brings you together.",
+      "text": "Start a room and send the invite. A second wallet joins as Operator B. This walkthrough uses two separate demo wallets on Sepolia, with test gas covered by the site. The gameplay and transactions are real.",
+      "from": 28.864150943396226,
+      "duration": 14.712975481787911,
+      "rate": 1.1391954022988506
+    },
+    {
+      "id": "04-private",
+      "title": "Your wallet. Your signals.",
+      "text": "When the second wallet joins, the contract draws the challenge using encrypted onchain randomness. Each wallet can open only its own hand. Zama is the confidentiality layer: the contract can compute on those signals while they stay encrypted.",
+      "from": 43.57712642518413,
+      "duration": 16.749500554938958,
+      "rate": 1.1391954022988506
+    },
+    {
+      "id": "05-denied",
+      "title": "Access denied. By design.",
+      "text": "Here, one wallet tries to read the other player’s signals before disclosure. Access denied. The contract never granted it permission. This is more than hiding a card in the interface: the other player cannot decrypt the encrypted hand.",
+      "from": 60.326626980123095,
+      "duration": 15.62590051457976,
+      "rate": 1.1391954022988506
+    },
+    {
+      "id": "06-clues",
+      "title": "One small clue. A real decision.",
+      "text": "A can name a row. B can name a half. Agree what those clues mean before playing, then make your own decision. The clues are public, but your signals are private. The fun is deciding what your partner meant.",
+      "from": 75.95252749470285,
+      "duration": 14.502300474220561,
+      "rate": 1.1391954022988506
+    },
+    {
+      "id": "07-lock",
+      "title": "Visible commitment. Hidden choice.",
+      "text": "Each browser encrypts its choice before sending it onchain. Both players can see who has locked, without seeing which frequency was chosen. That matters: a public first pick would let the second player copy it or rule out a candidate.",
+      "from": 90.45482796892341,
+      "duration": 14.572525476743012,
+      "rate": 1.1391954022988506
+    },
+    {
+      "id": "08-result",
+      "title": "Miss. Rethink. Reconnect.",
+      "text": "The contract checks the result under encryption. A first miss leaves both choices hidden and gives you one more try with the same hands. A connection earns two points on the first attempt, or one on the retry. Chain waits are cut down in this edit.",
+      "from": 105.02735344566642,
+      "duration": 16.398375542326708,
+      "rate": 1.1391954022988506
+    },
+    {
+      "id": "09-reveal",
+      "title": "Secret during play. Public after.",
+      "text": "Once a challenge ends, its hands and choices become public. Zama’s signed decryption is checked by the contract before the transcript is recorded. Now you can compare both boards, see the shared signal, and understand exactly why the picks connected or missed.",
+      "from": 121.42572898799312,
+      "duration": 17.451750580163452,
+      "rate": 1.1391954022988506
+    },
+    {
+      "id": "10-proof",
+      "title": "Don’t take the interface’s word.",
+      "text": "A match is three challenges, scored out of six. The receipt links the draw, encrypted locks, and settlement on Sepolia. The independent checker reads that same room, authenticates the revealed values, and recomputes the score. No token, no stakes, just free test ETH for gas.",
+      "from": 138.8774795681566,
+      "duration": 19.558500655836948,
+      "rate": 1.1391954022988506
+    },
+    {
+      "id": "11-close",
+      "title": "Find your shared signal.",
+      "text": "Without confidential state, the puzzle gives away its own answer. With Zama, two players can share one chain without sharing their secrets. Play with a friend, practice with Ghost, or pass one device between you. Find your shared signal at Signal Room.",
+      "from": 158.43598022399354,
+      "duration": 17.311300575118555,
+      "rate": 1.1391954022988506
+    }
+  ],
+  "duration": 175.7472807991121,
+  "challenges": [
+    {
+      "maskA": 0,
+      "maskB": 13,
+      "clueA": 1,
+      "clueB": 1,
+      "points": 1,
+      "picksA": [
+        0,
+        2
+      ],
+      "picksB": [
+        1,
+        2
+      ],
+      "results": [
+        2,
+        1
+      ]
+    },
+    {
+      "maskA": 13,
+      "maskB": 10,
+      "clueA": 2,
+      "clueB": 1,
+      "points": 0,
+      "picksA": [
+        1,
+        2
+      ],
+      "picksB": [
+        0,
+        3
+      ],
+      "results": [
+        2,
+        2
+      ]
+    },
+    {
+      "maskA": 10,
+      "maskB": 4,
+      "clueA": 1,
+      "clueB": 2,
+      "points": 0,
+      "picksA": [
+        4,
+        7
+      ],
+      "picksB": [
+        5,
+        6
+      ],
+      "results": [
+        2,
+        2
+      ]
+    }
+  ]
+}
